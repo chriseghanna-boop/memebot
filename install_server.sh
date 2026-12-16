@@ -9,23 +9,36 @@ DIR="$(pwd)"
 
 echo "== 1/5 Installing Python (a minute or two) =="
 export DEBIAN_FRONTEND=noninteractive
-apt-get update -qq
-apt-get install -y -qq python3-venv python3-pip git >/dev/null
-python3 -m venv .venv
+dpkg --configure -a >/dev/null 2>&1 || true   # finish any install cut off by a disconnect
+apt-get -o DPkg::Lock::Timeout=600 update -qq
+apt-get -o DPkg::Lock::Timeout=600 install -y -qq python3-venv python3-pip git >/dev/null
+[ -x .venv/bin/python ] || python3 -m venv .venv
 .venv/bin/pip install -q -r requirements.txt
 echo "done"
 
 echo "== 2/5 Your secrets (stored only in $DIR/.env on this server) =="
-if [ -f .env ] && grep -q '^PRIVATE_KEY=[^P]' .env; then
-  echo ".env already exists - keeping it (delete it and run again to re-enter)"
+# Each answer is saved straight away, so if the phone disconnects you can run this again
+# and it carries on from the question you were on.
+touch .env; chmod 600 .env
+if grep -q '^RPC_URL=http' .env; then
+  echo "Helius link already saved"
 else
   read -r -p "Paste your Helius RPC URL and press Enter: " RPC
-  read -r -s -p "Paste your BOT wallet private key and press Enter (it won't show): " KEY; echo
-  printf 'RPC_URL=%s\nPRIVATE_KEY=%s\nJUPITER_API_KEY=\n' "$RPC" "$KEY" > .env
-  chmod 600 .env
-  unset RPC KEY
-  echo "saved"
+  RPC="$(echo "$RPC" | tr -d '[:space:]')"
+  case "$RPC" in http*) ;; *) echo "That doesn't start with https - run 'bash install_server.sh' again"; exit 1;; esac
+  sed -i '/^RPC_URL=/d' .env; echo "RPC_URL=$RPC" >> .env; unset RPC
+  echo "Helius link saved"
 fi
+if grep -q '^PRIVATE_KEY=[1-9A-HJ-NP-Za-km-z]\{40,\}' .env; then
+  echo "Wallet key already saved"
+else
+  read -r -s -p "Paste your BOT wallet private key and press Enter (it won't show): " KEY; echo
+  KEY="$(echo "$KEY" | tr -d '[:space:]')"
+  if [ ${#KEY} -lt 40 ]; then echo "That key looks too short - run 'bash install_server.sh' again"; unset KEY; exit 1; fi
+  sed -i '/^PRIVATE_KEY=/d' .env; echo "PRIVATE_KEY=$KEY" >> .env; unset KEY
+  echo "Wallet key saved"
+fi
+grep -q '^JUPITER_API_KEY=' .env || echo "JUPITER_API_KEY=" >> .env
 
 echo "== 3/5 Server trading hours: 9pm to 6pm UK time (skips 6pm-9pm) =="
 sed -i 's/^TRADING_HOURS_UTC = .*/TRADING_HOURS_UTC = [21, 18]   # server: 9pm-6pm UK winter time, skips 6pm-9pm/' settings.py
