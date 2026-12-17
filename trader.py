@@ -94,33 +94,31 @@ class LiveTrader:
 
     # ---------- Jupiter swap ----------
     def _swap(self, input_mint, output_mint, amount_raw):
+        """Jupiter Ultra: Jupiter picks the route, slippage and fees, and lands the transaction itself
+        (their own sender), which gets through far more reliably than sending it through our RPC."""
+        from solders.message import to_bytes_versioned
         from solders.transaction import VersionedTransaction
-        base = self.s.JUPITER_BASE_URL
-        q = self.client.get(f"{base}/quote", headers=self.headers, timeout=15, params={
+        base = getattr(self.s, "JUPITER_ULTRA_URL", "https://lite-api.jup.ag/ultra/v1")
+        q = self.client.get(f"{base}/order", headers=self.headers, timeout=15, params={
             "inputMint": input_mint, "outputMint": output_mint,
-            "amount": str(int(amount_raw)), "slippageBps": self.s.SLIPPAGE_BPS})
+            "amount": str(int(amount_raw)), "taker": self.pubkey})
         q.raise_for_status()
-        quote = q.json()
-        if "error" in quote or "outAmount" not in quote:
-            raise RuntimeError(f"no Jupiter route: {quote}")
-        r = self.client.post(f"{base}/swap", headers=self.headers, timeout=20, json={
-            "quoteResponse": quote,
-            "userPublicKey": self.pubkey,
-            "wrapAndUnwrapSol": True,
-            "dynamicComputeUnitLimit": True,
-            "prioritizationFeeLamports": {"priorityLevelWithMaxLamports": {
-                "maxLamports": self.s.MAX_PRIORITY_FEE_LAMPORTS, "priorityLevel": "veryHigh"}},
-        })
+        order = q.json()
+        if not order.get("transaction"):
+            raise RuntimeError(f"no Jupiter route: {order.get('error') or order.get('errorMessage') or order}")
+        tx = VersionedTransaction.from_bytes(base64.b64decode(order["transaction"]))
+        keys = list(tx.message.account_keys)[: tx.message.header.num_required_signatures]
+        sigs = list(tx.signatures)
+        sigs[keys.index(self.kp.pubkey())] = self.kp.sign_message(to_bytes_versioned(tx.message))
+        signed = VersionedTransaction.populate(tx.message, sigs)
+        r = self.client.post(f"{base}/execute", headers=self.headers, timeout=60, json={
+            "signedTransaction": base64.b64encode(bytes(signed)).decode(), "requestId": order["requestId"]})
         r.raise_for_status()
-        unsigned = VersionedTransaction.from_bytes(base64.b64decode(r.json()["swapTransaction"]))
-        signed = VersionedTransaction(unsigned.message, [self.kp])
-        sig = self._rpc("sendTransaction", [base64.b64encode(bytes(signed)).decode(), {
-            "encoding": "base64", "skipPreflight": False, "maxRetries": 3, "preflightCommitment": "confirmed"}])
-        log.info("  sent tx https://solscan.io/tx/%s", sig)
-        try:
-            self._confirm(sig)
-        except TimeoutError as e:
-            log.warning("  %s — checking balances anyway", e)
+        res = r.json()
+        sig = res.get("signature", "")
+        log.info("  tx https://solscan.io/tx/%s  (%s)", sig, res.get("status"))
+        if res.get("status") != "Success":
+            raise RuntimeError(f"swap failed: {res.get('error') or res.get('code')} ({sig})")
         return sig
 
     def buy(self, market, sol):
