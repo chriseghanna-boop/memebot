@@ -224,6 +224,16 @@ class TestBotSimulation(unittest.TestCase):
         b = bot.Bot(s, sc, FakeSafety(bad={"RUG"}), PaperTrader(s, state), state, "paper")
         return b, sc, state
 
+    def test_copycat_and_liquidity_pulled(self):
+        b, sc, state = self.make(COPYCAT_HOURS=6, LIQ_PULLED_USD=1000)
+        sc.markets = {"A1": market("A1", 1e-6, symbol="TOYS"), "B1": market("B1", 1e-6, symbol="toys"),
+                      "C1": market("C1", 1e-6, symbol="OTHER")}
+        b.tick(now=1000)
+        self.assertEqual(set(state["positions"]), {"C1"})   # two coins named TOYS: both skipped
+        sc.markets["C1"] = market("C1", 1e-6, symbol="OTHER", liquidity_usd=5)
+        b.tick(now=1010)
+        self.assertEqual(state["positions"], {})            # liquidity pulled: sold at once
+
     def test_full_cycle(self):
         b, sc, state = self.make()
         sc.markets = {"WIN": market("WIN", 1e-6), "LOSE": market("LOSE", 1e-6),
@@ -331,6 +341,20 @@ class TestLiveSigning(unittest.TestCase):
         self.assertAlmostEqual(fill.tokens, 2000)
         self.assertAlmostEqual(fill.sol, 0.050005)
 
+
+
+class TestRealMoneySafety(unittest.TestCase):
+    def test_honest_paper_pulled_pool_pays_nothing(self):
+        from trader import PaperTrader
+        s = S(PAPER_AMM=True)
+        st = {"paper_balance": 1.0}
+        t = PaperTrader(s, st)
+        m = market(price=0.000001, liquidity_usd=20_000)
+        f = t.buy(m, 0.05)
+        pos = {"tokens": f.tokens, "liq_usd": 2.0, "sol_usd": 150}   # liquidity pulled to $2
+        self.assertLess(t.sell(pos, 1.0, 0.000001).sol, 0.01)  # only the pool's $1 of SOL
+        pos = {"tokens": f.tokens, "liq_usd": 20_000, "sol_usd": 150}  # healthy pool: close to full value
+        self.assertGreater(t.sell(pos, 1.0, 0.000001).sol, 0.04)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

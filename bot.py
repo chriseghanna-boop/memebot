@@ -34,6 +34,39 @@ TRADE_FIELDS = ["time", "mode", "position_id", "action", "symbol", "mint", "sol"
 log = logging.getLogger("bot")
 
 
+_SELL_CHECK_CACHE = {}
+
+
+def sell_check(client, mint, sol, min_return=0.75):
+    """Before buying, ask Jupiter for a real round trip (SOL -> coin -> SOL). Skips coins with no
+    working sell route or a pool too thin to get most of the money back. Cached 2 min per coin."""
+    import httpx
+    key = (mint, round(sol, 4))
+    hit = _SELL_CHECK_CACHE.get(key)
+    if hit and time.time() - hit[0] < 120:
+        return hit[1]
+    client = client or httpx.Client(timeout=15)
+    base = "https://lite-api.jup.ag/swap/v1/quote"
+    WS = "So11111111111111111111111111111111111111112"
+    try:
+        q1 = client.get(base, timeout=15, params={"inputMint": WS, "outputMint": mint,
+                                                  "amount": str(int(sol * 1e9)), "slippageBps": 1500}).json()
+        if "outAmount" not in q1:
+            res = (False, f"no buy route ({q1.get('error') or q1.get('errorCode')})")
+        else:
+            q2 = client.get(base, timeout=15, params={"inputMint": mint, "outputMint": WS,
+                                                      "amount": q1["outAmount"], "slippageBps": 1500}).json()
+            if "outAmount" not in q2:
+                res = (False, f"no sell route ({q2.get('error') or q2.get('errorCode')})")
+            else:
+                back = int(q2["outAmount"]) / 1e9 / sol
+                res = (back >= min_return, f"round trip returns {back:.0%}")
+    except Exception as e:
+        res = (False, f"sell check error: {e}")
+    _SELL_CHECK_CACHE[key] = (time.time(), res)
+    return res
+
+
 def today():
     return datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
@@ -108,7 +141,11 @@ class Bot:
                 pos["missing"] = 0
                 price = m.price_sol
                 pos["last_price"] = price
+                pos["liq_usd"], pos["sol_usd"] = m.liquidity_usd, (m.price_usd / m.price_sol if m.price_sol else 0)
                 fraction, reason = exit_decision(pos, price, now, self.s)
+                pulled = getattr(self.s, "LIQ_PULLED_USD", 0)
+                if pulled and m.liquidity_usd < pulled:
+                    fraction, reason = 1.0, f"liquidity pulled (${m.liquidity_usd:,.0f} left)"
                 if not fraction:
                     continue
                 if self.mode == "paper" and reason.startswith("take profit"):
@@ -192,6 +229,15 @@ class Bot:
         markets = self.scanner.get_markets(mints) if mints else {}
         if self.recorder:
             self.recorder(now, markets)
+        copy_h = getattr(self.s, "COPYCAT_HOURS", 0)
+        if copy_h:  # remember every coin's name: scammers relaunch the same name over and over
+            seen = self.__dict__.setdefault("_names", {})
+            for m in markets.values():
+                seen.setdefault((m.symbol or "").strip().lower(), {}).setdefault(m.mint, now)
+            for name in list(seen):
+                seen[name] = {k: t for k, t in seen[name].items() if now - t < copy_h * 3600}
+                if not seen[name]:
+                    del seen[name]
         if not self.can_buy():
             return
         passed = []
@@ -199,6 +245,8 @@ class Bot:
             if m.mint in self.state["positions"] or m.mint in self.state["cooldowns"]:
                 continue
             ok, reason = entry_check(m, self.s)
+            if ok and copy_h and len(self._names.get((m.symbol or "").strip().lower(), {})) > 1:
+                ok, reason = False, "copycat name"
             if ok:
                 passed.append(m)
             else:
@@ -213,7 +261,18 @@ class Bot:
             if not safe:
                 log.info("  rug check failed %s: %s", m.symbol, why)
                 continue
+            if getattr(self.s, "SELL_CHECK", False):
+                ok, why = sell_check(self.scanner_client(), m.mint, self.s.TRADE_SIZE_SOL,
+                                     getattr(self.s, "SELL_CHECK_MIN_RETURN", 0.75))
+                if not ok:
+                    log.info("  sell check failed %s: %s", m.symbol, why)
+                    self.state["cooldowns"][m.mint] = now
+                    continue
             self.buy(m, now)
+
+    def scanner_client(self):
+        sc = self.scanner
+        return getattr(sc, "client", None) or getattr(getattr(sc, "sc", None), "client", None)
 
     def buy(self, m, now):
         size = self.s.TRADE_SIZE_SOL

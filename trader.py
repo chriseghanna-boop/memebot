@@ -31,13 +31,24 @@ class PaperTrader:
         if self.state["paper_balance"] < sol + self.s.PAPER_FEE_SOL:
             raise RuntimeError("paper balance too low")
         tokens = sol * (1 - self.s.PAPER_SLIPPAGE_PCT / 100) / market.price_sol
+        if getattr(self.s, "PAPER_AMM", False) and market.liquidity_usd > 0 and market.price_sol > 0:
+            # honest paper: a pool only holds so much; a big buy moves the price (constant-product pool)
+            y = market.liquidity_usd / 2 / (market.price_usd / market.price_sol)  # SOL in the pool
+            x = y / market.price_sol                                             # coins in the pool
+            tokens = min(tokens, x * sol / (y + sol) * (1 - self.s.PAPER_SLIPPAGE_PCT / 100))
         spent = sol + self.s.PAPER_FEE_SOL
         self.state["paper_balance"] -= spent
         return Fill(tokens, spent)
 
     def sell(self, pos, fraction, price_sol):
         tokens = pos["tokens"] * fraction
-        received = max(0.0, tokens * price_sol * (1 - self.s.PAPER_SLIPPAGE_PCT / 100) - self.s.PAPER_FEE_SOL)
+        gross = tokens * price_sol
+        if getattr(self.s, "PAPER_AMM", False) and pos.get("sol_usd") and price_sol > 0:
+            # honest paper: you can only take out what the pool holds (a pulled pool gives ~nothing back)
+            y = pos.get("liq_usd", 0) / 2 / pos["sol_usd"]
+            x = y / price_sol
+            gross = min(gross, y * tokens / (x + tokens)) if y > 0 else 0.0
+        received = max(0.0, gross * (1 - self.s.PAPER_SLIPPAGE_PCT / 100) - self.s.PAPER_FEE_SOL)
         self.state["paper_balance"] += received
         return Fill(tokens, received)
 
