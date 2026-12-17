@@ -245,7 +245,8 @@ class Bot:
             if m.mint in self.state["positions"] or m.mint in self.state["cooldowns"]:
                 continue
             ok, reason = entry_check(m, self.s)
-            if ok and copy_h and len(self._names.get((m.symbol or "").strip().lower(), {})) > 1:
+            if ok and copy_h and len(self._names.get((m.symbol or "").strip().lower(), {})) > 1 \
+                    and m.dex not in getattr(self.s, "COPYCAT_EXEMPT_DEXES", []):
                 ok, reason = False, "copycat name"
             if ok:
                 passed.append(m)

@@ -235,6 +235,14 @@ class TestBotSimulation(unittest.TestCase):
         b.tick(now=1010)
         self.assertEqual(state["positions"], {})            # liquidity pulled: sold at once
 
+    def test_copycat_exempt_dex(self):
+        b, sc, state = self.make(COPYCAT_HOURS=6, COPYCAT_EXEMPT_DEXES=["pumpswap"])
+        a, c = market("A1", 1e-6, symbol="TOYS"), market("B1", 1e-6, symbol="toys")
+        a.dex, c.dex = "pumpswap", "meteora"
+        sc.markets = {"A1": a, "B1": c}
+        b.tick(now=1000)
+        self.assertEqual(set(state["positions"]), {"A1"})   # copycat name, but the pumpswap one is allowed
+
     def test_full_cycle(self):
         b, sc, state = self.make()
         sc.markets = {"WIN": market("WIN", 1e-6), "LOSE": market("LOSE", 1e-6),
