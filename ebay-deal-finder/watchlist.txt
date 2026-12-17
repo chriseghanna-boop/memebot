@@ -1,0 +1,16 @@
+# One search per line. After the | add common misspellings, separated by commas.
+# Misspelled listings get fewer views, so they often sell cheap.
+# The first search (before |) is used to work out the usual price.
+
+north face jacket | north fce jacket, northface jaket, noth face jacket
+patagonia fleece | patagnia fleece, patigonia fleece, patagonia fleese
+ralph lauren polo | ralph lauern polo, raplh lauren polo, ralf lauren polo
+carhartt jacket | carhart jacket, carhatt jacket, carharrt jacket
+barbour jacket | barbor jacket, barbour jaket, barbours jacket
+stone island jumper | stone iland jumper, stone islnd jumper
+levis 501 jeans | levi 501, leavis 501, levies 501
+arcteryx jacket | arcterix jacket, arc teryx jacket, arcteryz jacket
+dr martens boots | doc martins boots, dr martins boots, dr marten boots
+lego bundle | leggo bundle, lego bundel, lego job lot
+pokemon cards bundle | pokeman cards, pokemon cads, pokemon card job lot
+nintendo ds games bundle | nintendo ds game job lot, nintendo ds bundel
