@@ -38,6 +38,9 @@ def entry_check(m, s):
     # "dip" style: instead of chasing, wait for a pullback on a coin that's up over the hour
     if style == "dip":
         checks.append((m.change_5m <= -s.DIP_5M_PCT, f"no dip (5m {m.change_5m:+.0f}%)"))
+    dexes = getattr(s, "ALLOWED_DEXES", None)  # e.g. ["pumpswap"]: pump.fun graduates, whose pool money is burned (can't be pulled)
+    if dexes:
+        checks.append((m.dex in dexes, f"dex {m.dex}"))
     for ok, reason in checks:
         if not ok:
             return False, reason
