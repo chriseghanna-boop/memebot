@@ -299,10 +299,15 @@ class TestLiveSigning(unittest.TestCase):
         bal = {"sol": 1_000_000_000, "tok": 0}
 
         def handler(req):
-            if req.url.path.endswith("/quote"):
-                return httpx.Response(200, json={"outAmount": "123", "inAmount": "1"})
-            if req.url.path.endswith("/swap"):
-                return httpx.Response(200, json={"swapTransaction": jup_tx})
+            if req.url.path.endswith("/order"):
+                return httpx.Response(200, json={"transaction": jup_tx, "requestId": "R1"})
+            if req.url.path.endswith("/execute"):
+                b = json.loads(req.content)
+                tx = VersionedTransaction.from_bytes(base64.b64decode(b["signedTransaction"]))
+                sent["ok"] = tx.verify_with_results() == [True] and b["requestId"] == "R1"
+                bal["sol"] -= 50_000_000 + 5000
+                bal["tok"] += 2_000_000_000
+                return httpx.Response(200, json={"status": "Success", "signature": "SIG"})
             body = json.loads(req.content)
             m = body["method"]
             if m == "getBalance":
