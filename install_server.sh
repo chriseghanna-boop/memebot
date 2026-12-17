@@ -32,11 +32,32 @@ fi
 if grep -q '^PRIVATE_KEY=[1-9A-HJ-NP-Za-km-z]\{40,\}' .env; then
   echo "Wallet key already saved"
 else
-  read -r -s -p "Paste your BOT wallet private key and press Enter (it won't show): " KEY; echo
+  echo "Paste your BOT wallet private key and press Enter (it won't show),"
+  read -r -s -p "or type NEW and press Enter to make a brand-new wallet here: " KEY; echo
   KEY="$(echo "$KEY" | tr -d '[:space:]')"
+  if [ "$KEY" = "NEW" ] || [ "$KEY" = "new" ]; then
+    KEY="$(.venv/bin/python -c 'from solders.keypair import Keypair; print(Keypair())')"
+    NEWWALLET=1
+  fi
   if [ ${#KEY} -lt 40 ]; then echo "That key looks too short - run 'bash install_server.sh' again"; unset KEY; exit 1; fi
   sed -i '/^PRIVATE_KEY=/d' .env; echo "PRIVATE_KEY=$KEY" >> .env; unset KEY
   echo "Wallet key saved"
+fi
+if [ -n "$NEWWALLET" ] || [ "$1" = "address" ]; then
+  ADDR="$(.venv/bin/python -c 'import re;from solders.keypair import Keypair;k=re.search(r"^PRIVATE_KEY=(.*)$",open(".env").read(),re.M).group(1);print(Keypair.from_base58_string(k).pubkey())')"
+  echo
+  echo "=================================================================="
+  echo " Your bot wallet address (send SOL here from Phantom):"
+  echo
+  echo "   $ADDR"
+  echo
+  echo " To see this address again later:  bash install_server.sh address"
+  echo "=================================================================="
+  echo
+  if [ -n "$NEWWALLET" ]; then
+    read -r -p "Send the SOL from Phantom now, then press Enter to continue... " _
+  fi
+  [ "$1" = "address" ] && exit 0
 fi
 grep -q '^JUPITER_API_KEY=' .env || echo "JUPITER_API_KEY=" >> .env
 
