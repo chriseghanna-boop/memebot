@@ -20,10 +20,10 @@ PAPER_START_SOL = 1.0
 # ---------------------------------------------------------------
 # MONEY LIMITS
 # ---------------------------------------------------------------
-TRADE_SIZE_SOL = 0.03          # real money: 0.03 SOL per buy (about £1.30)
-MAX_OPEN_POSITIONS = 10         # never hold more than this many coins at once
-DAILY_LOSS_LIMIT_SOL = 0.12    # real money: stop buying for the day after losing 0.12 SOL (about a quarter of the pot)
-MIN_SOL_RESERVE = 0.03         # live mode: always leave this much SOL for network fees
+TRADE_SIZE_SOL = 0.01          # Dec 17 restart: 0.01 SOL per buy (small pot, ~0.059 SOL left)
+MAX_OPEN_POSITIONS = 2          # small pot: at most 2 coins at once
+DAILY_LOSS_LIMIT_SOL = 0.03    # stop buying for the day after losing 0.03 SOL
+MIN_SOL_RESERVE = 0.015        # live mode: always leave this much SOL for fees and token-account rent
 COOLDOWN_HOURS = 24             # don't re-buy a coin within this many hours of selling it
 
 # ---------------------------------------------------------------
@@ -53,7 +53,7 @@ BLOCKED_RISKS = ["Mint Authority", "Freeze Authority"]  # skip if any risk name 
 # Dec 15 09:30: ignore rugcheck's "Large Amount of LP Unlocked" danger flag. It blocked most of the winners
 # (live league: 57 trades +1.19 SOL vs +0.35 with it; sim without rug check profitable every 3h block).
 # Every other danger flag (single holder, top-10 holders, creator rug history, ...) still blocks.
-ALLOWED_DANGERS = ["LP Unlocked"]
+ALLOWED_DANGERS = []           # Dec 17: LP Unlocked is blocked again - those pools got drained (real loss)
 
 # ---------------------------------------------------------------
 # WHEN TO SELL (exit rules)
@@ -91,5 +91,13 @@ JUPITER_BASE_URL = "https://lite-api.jup.ag/swap/v1"
 TRADING_HOURS_UTC = [21, 18]   # 9pm-6pm UK time (UTC in winter); 6pm-9pm skipped
 # Pause switch: stop buying while this bot's own trades over the last 24 hours lost money.
 # Old trades drop out of the window over time, so it starts buying again by itself.
-REGIME_FILE = "data/trades.csv"
+REGIME_FILE = None             # off: the last 24h hold the rug losses, so it would block every buy
 REGIME_HOURS = 24
+
+# ---------------------------------------------------------------
+# ANTI-RUG CHECKS (added Dec 17 after the real-money loss)
+# ---------------------------------------------------------------
+SELL_CHECK = True              # before buying, ask Jupiter for a buy+sell quote; skip unless >=75% comes back
+SELL_CHECK_MIN_RETURN = 0.75
+COPYCAT_HOURS = 6              # skip a name if another coin with the same name appeared in the last 6 hours
+LIQ_PULLED_USD = 1000          # sell straight away if the pool's liquidity falls below $1000

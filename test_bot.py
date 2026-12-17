@@ -216,7 +216,8 @@ class TestBotSimulation(unittest.TestCase):
 
     def make(self, **over):
         defaults = dict(STOP_LOSS_PCT=25, TAKE_PROFIT_PCT=100, TRAILING_ACTIVATE_PCT=30, TRAILING_STOP_PCT=20,
-                        MAX_HOLD_MINUTES=90, MAX_OPEN_POSITIONS=3, DAILY_LOSS_LIMIT_SOL=0.15, COOLDOWN_HOURS=6)
+                        MAX_HOLD_MINUTES=90, MAX_OPEN_POSITIONS=3, DAILY_LOSS_LIMIT_SOL=0.15, COOLDOWN_HOURS=6,
+                        SELL_CHECK=False, COPYCAT_HOURS=0, LIQ_PULLED_USD=0, REGIME_FILE=None)
         defaults.update(over)
         s = S(**defaults)
         state = bot.new_state(s)
