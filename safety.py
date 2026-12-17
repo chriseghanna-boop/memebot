@@ -10,8 +10,14 @@ def evaluate_report(data, settings):
     """Decide from a rugcheck summary whether a token is safe enough. Returns (ok, reason)."""
     risks = data.get("risks") or []
     allowed = [a.lower() for a in getattr(settings, "ALLOWED_DANGERS", [])]  # research: ignore chosen danger flags
+    # Since Dec 17 ~10:30 UTC rugcheck reports "Low Liquidity: $0.00" for pools that really hold $10k+ and
+    # sell fine. With RUGCHECK_ZERO_LIQ_GLITCH on, that exact reading is ignored; the bot's own liquidity
+    # filter and the Jupiter sell check still have to pass before any buy.
+    zero_glitch = getattr(settings, "RUGCHECK_ZERO_LIQ_GLITCH", False)
     dangers = [r.get("name", "?") for r in risks if r.get("level") == "danger"
-               and not any(a in (r.get("name") or "").lower() for a in allowed)]
+               and not any(a in (r.get("name") or "").lower() for a in allowed)
+               and not (zero_glitch and r.get("name") == "Low Liquidity"
+                        and str(r.get("value", "")).replace("$", "").replace(",", "").strip() in ("0", "0.0", "0.00"))]
     if dangers:
         return False, "danger: " + ", ".join(dangers)
     blocked = [

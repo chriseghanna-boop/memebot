@@ -101,3 +101,4 @@ SELL_CHECK = True              # before buying, ask Jupiter for a buy+sell quote
 SELL_CHECK_MIN_RETURN = 0.75
 COPYCAT_HOURS = 6              # skip a name if another coin with the same name appeared in the last 6 hours
 LIQ_PULLED_USD = 1000          # sell straight away if the pool's liquidity falls below $1000
+RUGCHECK_ZERO_LIQ_GLITCH = True  # ignore rugcheck's broken "Low Liquidity: $0.00" reading (sell check must still pass)

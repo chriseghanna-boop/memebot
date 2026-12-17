@@ -345,6 +345,15 @@ class TestLiveSigning(unittest.TestCase):
 
 
 class TestRealMoneySafety(unittest.TestCase):
+    def test_rugcheck_zero_liquidity_glitch(self):
+        from safety import evaluate_report
+        base = dict(BLOCKED_RISKS=["Mint Authority"], MAX_RUGCHECK_SCORE=60, ALLOWED_DANGERS=[])
+        zero = {"risks": [{"name": "Low Liquidity", "level": "danger", "value": "$0.00"}], "score_normalised": 5}
+        real = {"risks": [{"name": "Low Liquidity", "level": "danger", "value": "$312.40"}], "score_normalised": 5}
+        self.assertFalse(evaluate_report(zero, S(**base, RUGCHECK_ZERO_LIQ_GLITCH=False))[0])                                # off: blocked
+        self.assertTrue(evaluate_report(zero, S(**base, RUGCHECK_ZERO_LIQ_GLITCH=True))[0])   # on: $0.00 ignored
+        self.assertFalse(evaluate_report(real, S(**base, RUGCHECK_ZERO_LIQ_GLITCH=True))[0])  # real low liq still blocked
+
     def test_honest_paper_pulled_pool_pays_nothing(self):
         from trader import PaperTrader
         s = S(PAPER_AMM=True)
