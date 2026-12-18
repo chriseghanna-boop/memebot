@@ -79,3 +79,17 @@ Trades show up in Phantom, and on Axiom if you connect the same wallet there. Ea
 | `report.py` | Performance report |
 | `test_bot.py` | Offline tests: `python test_bot.py` |
 | `data/` | Your trade log, saved state and `bot.log` (created when the bot runs) |
+
+## Dip bot (established coins) - added Dec 18
+
+`dipbot.py` trades only ~40 ESTABLISHED Solana coins (BONK, WIF, JUP, POPCAT, MEW, GOAT, PNUT...; list in `dip_coins.json`).
+Rule (settings in `dip_settings.py`): buy when a coin is 15%+ below its 200-hour average AND its hourly RSI crosses back
+up through 30; sell at +15% (hourly close), -10% stop loss, or after 72 h. Up to 5 coins at once.
+Backtest (41 coins, May-Dec 2026, honest next-candle fills and real costs): ~118 trades, about +3% per trade; with 5 slots
+the wallet grew ~24% in 7 months with a worst drop of ~9%; random buys lost ~27%. Past results are no guarantee.
+
+    bash install_dip.sh          # stop the old meme bot, start the dip bot in PAPER mode (real prices, fake money)
+    bash install_dip.sh LIVE     # same, but REAL money from the Bot wallet
+    .venv/bin/python dipbot.py --scan     # look at every coin right now, no trading
+    .venv/bin/python dipbot.py --report   # results
+    tail -f dip.log                       # watch it
