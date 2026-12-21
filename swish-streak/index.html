@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swish Streak</title>
+<meta name="claude:search" content="A quick one-finger basketball arcade game for the browser. Drag back and let go to flick the ball at a hoop that moves around; consecutive baskets build a combo with rising sounds, swishes score double, and three misses end the run. Runs last about a minute, coins unlock new balls and there is a daily basket goal. Similar to flick basketball and trick-shot mobile games.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#ff5a36;--deep:#7a1d12;--ink:#fff6e8;--gold:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+main{display:flex;flex-direction:column;align-items:center;padding:14px 12px 24px;gap:12px}
+h1{font:400 clamp(32px,7vw,48px)/1.05 "Luckiest Guy",system-ui,sans-serif;margin:0;letter-spacing:.5px;color:var(--ink);text-shadow:0 4px 0 var(--deep)}
+#stage{position:relative;width:min(100%,calc(84vh*4/7),520px);aspect-ratio:4/7;border-radius:24px;overflow:hidden;border:5px solid var(--deep);box-shadow:0 16px 40px rgba(80,10,0,.45);touch-action:none;user-select:none;-webkit-user-select:none;background:#8fd9ff}
+canvas{display:block;width:100%;height:100%}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;background:rgba(122,29,18,.72)}
+.ov[hidden]{display:none}
+.ov h2{font:400 clamp(34px,10vw,58px)/1 "Luckiest Guy",system-ui,sans-serif;margin:0;color:#fff;text-shadow:0 4px 0 var(--deep)}
+.ov p{margin:0;font-weight:900;font-size:clamp(15px,4vw,19px)}
+.big{font:400 clamp(48px,15vw,84px)/1 "Luckiest Guy",system-ui,sans-serif;color:var(--gold);text-shadow:0 5px 0 var(--deep)}
+.hot{color:var(--gold)}
+button{font:400 22px/1 "Luckiest Guy",system-ui,sans-serif;border:0;border-radius:16px;cursor:pointer;min-height:48px;letter-spacing:.5px}
+.go{background:var(--gold);color:var(--deep);padding:16px 40px;font-size:clamp(24px,6vw,32px);box-shadow:0 6px 0 #b8860b}
+.go:active{transform:translateY(4px);box-shadow:0 2px 0 #b8860b}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.skins{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:340px}
+.skin{width:48px;height:48px;border-radius:50%;padding:0;border:3px solid transparent;position:relative;font:900 11px/1 Nunito,sans-serif;color:#fff}
+.skin.on{border-color:#fff;box-shadow:0 0 0 3px var(--gold)}
+.skin[disabled]{cursor:default;filter:grayscale(.85) brightness(.6)}
+.skin span{position:absolute;inset:auto 0 -16px;color:var(--ink);font-size:11px}
+.meter{width:min(280px,80%);height:14px;border-radius:8px;background:rgba(0,0,0,.3);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--gold);border-radius:8px;transition:width .6s ease-out}
+.small{font-size:14px!important;font-weight:700!important;opacity:.95}
+.how{max-width:520px;text-align:center;font-weight:700;margin:0}
+</style>
+</head>
+<body>
+<main>
+  <h1>Swish Streak</h1>
+
+  <div id="stage">
+    <canvas id="c" width="400" height="700" aria-label="Basketball game. Drag back from anywhere and let go to shoot."></canvas>
+
+    <div class="ov" id="menu">
+      <h2>Swish Streak</h2>
+      <p>Drag back, let go, sink it.<br>Swishes score double. Streaks multiply.</p>
+      <button class="go" id="playBtn">Play</button>
+      <p class="small" id="daily"></p>
+      <div class="meter"><i id="dailyBar"></i></div>
+      <p class="small">Pick your ball</p>
+      <div class="skins" id="skinsMenu"></div>
+    </div>
+
+    <div class="ov" id="over" hidden>
+      <h2 id="overTitle">Game over</h2>
+      <div class="big" id="overScore">0</div>
+      <p id="overMsg"></p>
+      <button class="go" id="againBtn">Play again</button>
+      <p class="small" id="unlockMsg"></p>
+      <div class="meter"><i id="unlockBar"></i></div>
+      <div class="skins" id="skinsOver"></div>
+    </div>
+  </div>
+
+  <p class="how">Drag anywhere and pull back like a slingshot, then let go. Three misses and you're out. Every 10 baskets wins a ball back.</p>
+</main>
+
+<script>
+{
+const W = 400, H = 700, GROUND = 640, BR = 16, RW = 36, GRAV = 1500;
+const SKINS = [
+  { n:'Classic',   c:'#f07b24', l:'#9a4310', cost:0 },
+  { n:'Lime',      c:'#9be22d', l:'#4f8a0c', cost:40 },
+  { n:'Bubblegum', c:'#ff6fb5', l:'#b42e72', cost:120 },
+  { n:'Ice',       c:'#8fe8ff', l:'#2690b8', cost:250 },
+  { n:'Gold',      c:'#ffd23f', l:'#a87a06', cost:450 },
+  { n:'Galaxy',    c:'#5b2fc4', l:'#1d0b4d', cost:800, stars:true },
+];
+const DAILY_GOAL = 25;
+
+const cv = document.getElementById('c'), ctx = cv.getContext('2d'), stage = document.getElementById('stage');
+const el = id => document.getElementById(id);
+const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`; };
+const rand = (a,b) => a + Math.random()*(b-a);
+
+let P = { best:0, total:0, skin:0, day:today(), dayBaskets:0 };
+let S = { mode:'menu', parts:[], pops:[], clouds:[] };
+let dpr = 1, scale = 1;
+
+function save(){ store.set('swish-save', JSON.stringify(P)); }
+function checkDay(){ if (P.day !== today()){ P.day = today(); P.dayBaskets = 0; } }
+
+/* ---------- sound ---------- */
+let ac = null;
+function tone(freq, dur, type='triangle', vol=0.08, when=0, slide=0){
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const t = ac.currentTime + when, o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq+slide), t+dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t+0.01); g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t+dur+0.02);
+  } catch(e){}
+}
+const note = n => 440*Math.pow(2, n/12);
+function sfxBasket(combo, swish){
+  // rising arpeggio: each basket in a streak sounds higher than the last
+  const base = Math.min(combo, 12)*2;
+  [0,4,7].forEach((s,i) => tone(note(base + s), 0.18, 'triangle', 0.09, i*0.05));
+  if (swish) tone(note(base + 12), 0.3, 'sine', 0.07, 0.15);
+}
+function buzz(ms){ try { navigator.vibrate && navigator.vibrate(ms); } catch(e){} }
+
+/* ---------- game flow ---------- */
+function startGame(){
+  checkDay();
+  Object.assign(S, { mode:'play', score:0, combo:0, lives:3, baskets:0, swishes:0, bestCombo:0,
+    parts:[], pops:[], shake:0, slow:0, aim:null, flash:0, t:0 });
+  el('menu').hidden = true; el('over').hidden = true;
+  newShot();
+  tone(note(0), 0.1, 'square', 0.05); tone(note(7), 0.12, 'square', 0.05, 0.08);
+}
+
+function newShot(){
+  const level = 1 + Math.floor(S.baskets/5);
+  const right = Math.random() < 0.5;
+  const hx = right ? rand(250, 320) : rand(80, 150);
+  const hy = rand(210, 380 - Math.min(80, level*8));
+  const dir = right ? 1 : -1;               // backboard on the far side
+  const room = right ? 390 - (hx + RW + 12) : (hx - RW - 12) - 10;
+  const amp = level < 2 ? 0 : Math.max(0, Math.min(room, 14*(level-1)));
+  S.hoop = { bx:hx, x:hx, y:hy, dir, amp, ph:Math.random()*6, sp:0.9 + level*0.12, net:0 };
+  S.ball = { x: right ? rand(60,150) : rand(250,340), y: GROUND - 80, vx:0, vy:0, rot:0,
+    state:'ready', touched:false, scored:false, t:0, missed:false, endT:0 };
+  S.level = level;
+}
+
+function shoot(vx, vy){
+  const b = S.ball; b.vx = vx; b.vy = vy; b.state = 'fly'; b.t = 0;
+  tone(220, 0.15, 'sine', 0.05, 0, 300);
+}
+
+function scoreBasket(){
+  const b = S.ball, h = S.hoop;
+  b.scored = true; b.endT = 0.55;
+  const swish = !b.touched;
+  S.combo++; S.baskets++; S.bestCombo = Math.max(S.bestCombo, S.combo);
+  if (swish) S.swishes++;
+  const mult = Math.min(S.combo, 10);
+  const pts = (swish ? 2 : 1)*mult;
+  S.score += pts;
+  checkDay(); P.dayBaskets++;
+  h.net = 1;
+  sfxBasket(S.combo, swish);
+  buzz(swish ? [18, 30, 18] : 15);
+  S.shake = swish ? 9 : 5;
+  if (swish){ S.slow = 0.14; S.flash = 0.25; }
+  const cols = S.combo >= 3 ? ['#ffd23f','#ff7a1a','#ff3d2e','#fff'] : ['#fff','#ffd23f','#8fe8ff'];
+  burst(h.x, h.y + 10, swish ? 34 : 18, cols, swish ? 380 : 240);
+  pop(h.x, h.y - 40, (swish ? 'SWISH! ' : '') + '+' + pts, swish ? '#ffd23f' : '#fff', swish ? 40 : 32);
+  if (S.combo >= 2) pop(h.x, h.y - 82, 'x' + mult + ' STREAK', '#ff3d2e', 24, 0.12);
+  if (S.combo === 3) pop(W/2, 240, 'ON FIRE!', '#ff7a1a', 52, 0.2);
+  if (S.combo === 10) pop(W/2, 240, 'UNSTOPPABLE!', '#ffd23f', 46, 0.2);
+  if (S.baskets % 10 === 0 && S.lives < 3){ S.lives++; pop(W/2, 300, '+1 BALL', '#9be22d', 40, 0.35); tone(note(19), 0.3, 'sine', 0.08, 0.3); }
+  if (S.baskets % 5 === 0) pop(W/2, 350, 'LEVEL ' + (1 + S.baskets/5), '#fff', 34, 0.5);
+}
+
+function missShot(){
+  const b = S.ball;
+  if (b.missed || b.scored) return;
+  b.missed = true; b.endT = 0.5;
+  if (b.touched) pop(S.hoop.x, S.hoop.y - 40, 'SO CLOSE!', '#fff', 30);
+  S.combo = 0; S.lives--;
+  tone(140, 0.25, 'sawtooth', 0.05, 0, -60);
+  buzz(40);
+}
+
+function endShot(){
+  if (S.lives <= 0) return gameOver();
+  newShot();
+}
+
+function gameOver(){
+  S.mode = 'over';
+  const score = S.score, prevBest = P.best, prevTotal = P.total;
+  P.total += score;
+  const isBest = score > P.best;
+  if (isBest) P.best = score;
+  save();
+
+  el('overTitle').textContent = isBest && score > 0 ? 'New best!' : 'Game over';
+  el('overScore').textContent = score;
+  let msg;
+  if (isBest && prevBest > 0) msg = `You beat your old best of ${prevBest}!`;
+  else if (!isBest && prevBest - score <= Math.max(5, prevBest*0.25)) msg = `Only ${prevBest - score + 1} points off your best!`;
+  else msg = `Best ${P.best}  ·  Top streak x${S.bestCombo}  ·  Swishes ${S.swishes}`;
+  el('overMsg').textContent = msg;
+
+  const newly = SKINS.filter(s => s.cost > prevTotal && s.cost <= P.total);
+  const next = SKINS.find(s => s.cost > P.total);
+  if (newly.length){
+    P.skin = SKINS.indexOf(newly[newly.length-1]); save();
+    el('unlockMsg').innerHTML = `Unlocked <span class="hot">${newly.map(s => s.n).join(', ')}</span> ball!`;
+    tone(note(12), 0.2, 'triangle', 0.08); tone(note(16), 0.2, 'triangle', 0.08, 0.1); tone(note(19), 0.35, 'triangle', 0.08, 0.2);
+  } else if (next){
+    el('unlockMsg').textContent = `+${score} coins · ${next.cost - P.total} more to unlock ${next.n}`;
+  } else el('unlockMsg').textContent = `+${score} coins · every ball unlocked!`;
+  const prev = SKINS.filter(s => s.cost <= P.total).pop();
+  const pct = next ? (P.total - prev.cost)/(next.cost - prev.cost)*100 : 100;
+  const bar = el('unlockBar');
+  bar.style.transition = 'none';
+  bar.style.width = (next ? Math.max(0, (prevTotal - prev.cost)/(next.cost - prev.cost)*100) : 100) + '%';
+  requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = ''; bar.style.width = pct + '%'; }));
+
+  renderSkins();
+  setTimeout(() => { if (S.mode === 'over') el('over').hidden = false; }, 600);
+}
+
+function renderSkins(){
+  for (const id of ['skinsMenu','skinsOver']){
+    el(id).innerHTML = SKINS.map((s,i) => {
+      const locked = P.total < s.cost;
+      return `<button class="skin${i === P.skin ? ' on' : ''}" data-i="${i}" ${locked ? 'disabled' : ''}
+        style="background:radial-gradient(circle at 35% 30%,#fff8 0 12%,transparent 13%),${s.c}"
+        aria-label="${s.n}${locked ? ', locked, ' + s.cost + ' coins' : ''}">${locked ? '🔒' : ''}<span>${locked ? s.cost : s.n}</span></button>`;
+    }).join('');
+  }
+  checkDay();
+  el('daily').textContent = P.dayBaskets >= DAILY_GOAL
+    ? `Daily goal done! ${P.dayBaskets} baskets today`
+    : `Daily goal: ${P.dayBaskets} / ${DAILY_GOAL} baskets today`;
+  el('dailyBar').style.width = Math.min(100, P.dayBaskets/DAILY_GOAL*100) + '%';
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('.skin');
+  if (b && !b.disabled){ P.skin = +b.dataset.i; save(); renderSkins(); tone(note(7), 0.08, 'square', 0.04); }
+});
+el('playBtn').addEventListener('click', startGame);
+el('againBtn').addEventListener('click', startGame);
+addEventListener('keydown', e => {
+  if ((e.code === 'Space' || e.code === 'Enter') && S.mode !== 'play' && !(e.target.classList && e.target.classList.contains('skin'))){
+    e.preventDefault(); if (S.mode === 'menu' || !el('over').hidden) startGame();
+  }
+});
+
+/* ---------- aiming ---------- */
+function toWorld(e){ const r = cv.getBoundingClientRect(); return { x:(e.clientX - r.left)/r.width*W, y:(e.clientY - r.top)/r.height*H }; }
+const launchVel = (a) => {
+  let dx = a.sx - a.x, dy = a.sy - a.y;
+  const k = 6.2, m = Math.hypot(dx, dy)*k, max = 1250;
+  const f = m > max ? max/m : 1;
+  return { vx: dx*k*f, vy: dy*k*f, power: Math.min(1, m/max) };
+};
+cv.addEventListener('pointerdown', e => {
+  if (S.mode !== 'play' || S.ball.state !== 'ready') return;
+  e.preventDefault();
+  const p = toWorld(e);
+  S.aim = { sx:p.x, sy:p.y, x:p.x, y:p.y };
+  try { cv.setPointerCapture(e.pointerId); } catch(err){}
+});
+cv.addEventListener('pointermove', e => { if (S.aim){ const p = toWorld(e); S.aim.x = p.x; S.aim.y = p.y; } });
+const release = () => {
+  if (!S.aim) return;
+  const v = launchVel(S.aim); S.aim = null;
+  if (v.power > 0.08) shoot(v.vx, v.vy);
+};
+cv.addEventListener('pointerup', release);
+cv.addEventListener('pointercancel', () => { S.aim = null; });
+
+/* ---------- physics ---------- */
+function bounceOff(b, px, py, r, e){
+  const dx = b.x - px, dy = b.y - py, d = Math.hypot(dx, dy);
+  if (d >= BR + r || d === 0) return false;
+  const nx = dx/d, ny = dy/d;
+  b.x = px + nx*(BR + r); b.y = py + ny*(BR + r);
+  const vn = b.vx*nx + b.vy*ny;
+  if (vn < 0){ b.vx -= (1+e)*vn*nx; b.vy -= (1+e)*vn*ny; b.vx *= 0.96; }
+  return true;
+}
+
+function stepBall(dt){
+  const b = S.ball, h = S.hoop;
+  const prevY = b.y;
+  b.vy += GRAV*dt; b.x += b.vx*dt; b.y += b.vy*dt; b.rot += b.vx*dt*0.03;
+
+  let hit = false;
+  for (const rx of [h.x - RW, h.x + RW]) if (bounceOff(b, rx, h.y, 4, 0.5)) hit = true;
+  // backboard: closest point on a vertical segment
+  const bbx = h.x + h.dir*(RW + 10), top = h.y - 78, bot = h.y + 12;
+  const cy = Math.max(top, Math.min(bot, b.y));
+  if (bounceOff(b, bbx, cy, 4, 0.55)) hit = true;
+  if (hit && !b.touched){ b.touched = true; }
+  if (hit && Math.abs(b.vx) + Math.abs(b.vy) > 200) tone(rand(300,360), 0.05, 'square', 0.03);
+
+  if (!b.scored && !b.missed && prevY < h.y && b.y >= h.y && b.vy > 0 && Math.abs(b.x - h.x) < RW - 3) scoreBasket();
+
+  if (b.y + BR >= GROUND){
+    b.y = GROUND - BR; b.vy *= -0.45; b.vx *= 0.8;
+    if (!b.scored) missShot();
+  }
+  if (b.x < -60 || b.x > W + 60) { if (!b.scored) missShot(); else b.endT = Math.min(b.endT, 0.1); }
+}
+
+function burst(x, y, n, cols, pw){
+  for (let i = 0; i < n; i++){
+    const a = Math.random()*Math.PI*2, v = rand(pw*0.25, pw);
+    S.parts.push({ x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v - pw*0.3, life:rand(0.5,1), max:1, r:rand(2,5), c:cols[i % cols.length] });
+  }
+}
+function pop(x, y, text, color, size, delay=0){ S.pops.push({ x, y, text, color, size, life:1.1, delay }); }
+
+function update(dt){
+  for (const q of S.parts){ q.x += q.vx*dt; q.y += q.vy*dt; q.vy += 900*dt; q.life -= dt; }
+  S.parts = S.parts.filter(q => q.life > 0);
+  for (const p of S.pops){ if (p.delay > 0){ p.delay -= dt; continue; } p.life -= dt; p.y -= 40*dt; }
+  S.pops = S.pops.filter(p => p.life > 0);
+  if (S.shake) S.shake = Math.max(0, S.shake - 40*dt);
+  if (S.flash) S.flash = Math.max(0, S.flash - dt);
+  for (const c of S.clouds) c.x = (c.x + c.s*dt + W + 200) % (W + 200) - 100;
+
+  if (S.mode !== 'play') return;
+  if (S.slow > 0){ S.slow -= dt; dt *= 0.25; }
+  S.t += dt;
+  const h = S.hoop, b = S.ball;
+  if (h.amp) h.x = h.bx + Math.sin(S.t*h.sp + h.ph)*h.amp;
+  h.net = Math.max(0, h.net - dt*2.5);
+
+  if (b.state === 'fly'){
+    b.t += dt;
+    for (let i = 0; i < 4; i++) stepBall(dt/4);
+    if (S.combo >= 3 && Math.random() < 0.8) S.parts.push({ x:b.x + rand(-6,6), y:b.y + rand(-6,6), vx:-b.vx*0.1, vy:-b.vy*0.1 - 40, life:0.4, max:0.4, r:rand(3,7), c:['#ffd23f','#ff7a1a','#ff3d2e'][Math.floor(rand(0,3))] });
+    if (b.scored || b.missed){ b.endT -= dt; if (b.endT <= 0) endShot(); }
+    else if (b.t > 4) { missShot(); }
+  }
+}
+
+/* ---------- drawing ---------- */
+function drawBall(x, y, rot, alpha=1){
+  const s = SKINS[P.skin] || SKINS[0];
+  ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.rotate(rot);
+  ctx.fillStyle = s.c; ctx.beginPath(); ctx.arc(0, 0, BR, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = s.l; ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.moveTo(-BR, 0); ctx.lineTo(BR, 0); ctx.moveTo(0, -BR); ctx.lineTo(0, BR); ctx.stroke();
+  ctx.beginPath(); ctx.arc(-BR*1.1, 0, BR*0.85, -0.9, 0.9); ctx.stroke();
+  ctx.beginPath(); ctx.arc(BR*1.1, 0, BR*0.85, Math.PI - 0.9, Math.PI + 0.9); ctx.stroke();
+  if (s.stars){ ctx.fillStyle = '#fff'; for (const [a,b] of [[-6,-8],[7,5],[-3,9],[9,-6]]) ctx.fillRect(a, b, 2, 2); }
+  ctx.rotate(-rot); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.arc(-5, -6, 5, 0, Math.PI*2); ctx.fill();
+  ctx.restore();
+}
+
+function drawScene(){
+  const g = ctx.createLinearGradient(0, 0, 0, GROUND);
+  g.addColorStop(0, '#4fb8ff'); g.addColorStop(1, '#c9ecff');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = 'rgba(255,255,255,.85)';
+  for (const c of S.clouds){ ctx.beginPath(); ctx.arc(c.x, c.y, 22*c.k, 0, 7); ctx.arc(c.x + 24*c.k, c.y - 8*c.k, 26*c.k, 0, 7); ctx.arc(c.x + 50*c.k, c.y, 20*c.k, 0, 7); ctx.fill(); }
+  // stands silhouette
+  ctx.fillStyle = '#ff8a5c';
+  ctx.fillRect(0, GROUND - 90, W, 90);
+  ctx.fillStyle = '#ff6f45';
+  for (let i = 0; i < 14; i++){ ctx.beginPath(); ctx.arc(i*31 + 10, GROUND - 92, 11, 0, 7); ctx.fill(); }
+  // court
+  ctx.fillStyle = '#e39a5a'; ctx.fillRect(0, GROUND, W, H - GROUND);
+  ctx.fillStyle = '#d4884a'; for (let x = 0; x < W; x += 50) ctx.fillRect(x, GROUND, 3, H - GROUND);
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, GROUND, W, 4);
+}
+
+function drawHoop(front){
+  const h = S.hoop, bbx = h.x + h.dir*(RW + 10);
+  if (!front){
+    // pole
+    ctx.fillStyle = '#5b6470'; ctx.fillRect(bbx + h.dir*6 - 4, h.y - 20, 8, GROUND - h.y + 20);
+    // backboard
+    ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#2b3440'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(bbx - 5, h.y - 80, 10, 94, 3); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#e8352a'; ctx.fillRect(bbx - 2, h.y - 46, 4, 34);
+    // net
+    const sw = Math.sin(S.t*30)*h.net*6, drop = 42 + h.net*10;
+    ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 2;
+    const tops = [-RW, -RW/2, 0, RW/2, RW], bots = [-RW*0.55, -RW*0.27, 0, RW*0.27, RW*0.55];
+    ctx.beginPath();
+    tops.forEach((t,i) => { ctx.moveTo(h.x + t, h.y); ctx.lineTo(h.x + bots[i] + sw, h.y + drop); });
+    for (let k = 1; k <= 3; k++){ const f = k/3.5; ctx.moveTo(h.x - RW*(1 - f*0.45) + sw*f, h.y + drop*f); ctx.lineTo(h.x + RW*(1 - f*0.45) + sw*f, h.y + drop*f); }
+    ctx.stroke();
+  } else {
+    ctx.strokeStyle = '#e8352a'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(h.x - RW, h.y); ctx.lineTo(h.x + RW, h.y); ctx.stroke();
+    ctx.strokeStyle = '#a81f17'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(h.x + h.dir*RW, h.y); ctx.lineTo(bbx, h.y); ctx.stroke();
+  }
+}
+
+function drawAim(){
+  const b = S.ball, a = S.aim; if (!a) return;
+  const v = launchVel(a);
+  // show only the first part of the arc so skill still matters
+  let x = b.x, y = b.y, vx = v.vx, vy = v.vy;
+  const steps = Math.max(10, 26 - S.level*2);
+  for (let i = 0; i < steps; i++){
+    for (let k = 0; k < 2; k++){ vy += GRAV/60; x += vx/60; y += vy/60; }
+    ctx.globalAlpha = 1 - i/steps; ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(x, y, 4 - i/steps*2, 0, 7); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = `hsl(${120 - v.power*120} 90% 45%)`; ctx.lineWidth = 6; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(b.x - v.vx*0.04, b.y - v.vy*0.04); ctx.stroke();
+}
+
+function text(t, x, y, size, color, align='center', alpha=1){
+  ctx.globalAlpha = alpha; ctx.font = `${size}px "Luckiest Guy", Nunito, sans-serif`; ctx.textAlign = align; ctx.textBaseline = 'middle';
+  ctx.lineWidth = size*0.18; ctx.strokeStyle = '#7a1d12'; ctx.lineJoin = 'round';
+  ctx.strokeText(t, x, y); ctx.fillStyle = color; ctx.fillText(t, x, y); ctx.globalAlpha = 1;
+}
+
+function draw(){
+  ctx.setTransform(scale*dpr, 0, 0, scale*dpr, 0, 0);
+  ctx.save();
+  if (S.shake) ctx.translate(rand(-S.shake, S.shake)*0.6, rand(-S.shake, S.shake)*0.6);
+  drawScene();
+  if (S.hoop){
+    drawHoop(false);
+    if (S.ball) drawBall(S.ball.x, S.ball.y, S.ball.rot, S.ball.missed && S.ball.endT < 0.25 ? Math.max(0, S.ball.endT*4) : 1);
+    drawHoop(true);
+    if (S.mode === 'play'){
+      drawAim();
+      if (S.ball.state === 'ready' && !S.aim && S.baskets === 0 && S.lives === 3){
+        const k = (S.t*1.2) % 1;
+        text('DRAG BACK & LET GO', W/2, 470, 24, '#fff');
+        ctx.fillStyle = 'rgba(255,255,255,.8)';
+        ctx.beginPath(); ctx.arc(S.ball.x - S.hoop.dir*60*k, S.ball.y + 50*k, 12, 0, 7); ctx.fill();
+      }
+    }
+  }
+  for (const q of S.parts){ ctx.globalAlpha = Math.max(0, q.life/q.max); ctx.fillStyle = q.c; ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, 7); ctx.fill(); }
+  ctx.globalAlpha = 1;
+  for (const p of S.pops){ if (p.delay > 0) continue; const k = Math.min(1, (1.1 - p.life)*8); text(p.text, p.x, p.y, p.size*(0.6 + 0.4*k), p.color, 'center', Math.min(1, p.life*2)); }
+  if (S.flash){ ctx.fillStyle = `rgba(255,255,255,${S.flash*1.2})`; ctx.fillRect(0, 0, W, H); }
+  ctx.restore();
+
+  if (S.mode === 'play' || S.mode === 'over'){
+    text(String(S.score), W/2, 54, 56, '#fff');
+    if (S.combo >= 2) text('x' + Math.min(S.combo,10) + ' STREAK', W/2, 100, 22, S.combo >= 3 ? '#ffd23f' : '#fff');
+    for (let i = 0; i < 3; i++) drawBall(26 + i*30, 30, 0, i < S.lives ? 1 : 0.2);
+    text('BEST ' + Math.max(P.best, S.score), W - 14, 30, 20, '#fff', 'right');
+  }
+}
+
+function resize(){
+  const r = stage.getBoundingClientRect();
+  dpr = Math.min(2, window.devicePixelRatio || 1); scale = r.width/W;
+  cv.width = Math.round(r.width*dpr); cv.height = Math.round(r.width*H/W*dpr);
+}
+const ro = new ResizeObserver(resize); ro.observe(stage);
+
+let last = performance.now();
+function frame(now){
+  const dt = Math.min(1/30, (now - last)/1000); last = now;
+  update(dt); draw(); requestAnimationFrame(frame);
+}
+
+function boot(data){
+  try { Object.assign(P, JSON.parse(store.get('swish-save') || '{}')); } catch(e){}
+  if (data && data.P){ P.best = Math.max(P.best, data.P.best || 0); P.total = Math.max(P.total, data.P.total || 0); }
+  if (!SKINS[P.skin] || P.total < SKINS[P.skin].cost) P.skin = 0;
+  checkDay();
+  for (let i = 0; i < 4; i++) S.clouds.push({ x:rand(-50, W), y:rand(40, 260), s:rand(8, 20), k:rand(0.7, 1.2) });
+  renderSkins(); resize(); requestAnimationFrame(frame);
+}
+window.__swish = () => S; // handy for testing in the browser console
+window.claude?.hot?.snapshot?.(() => ({ P }));
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
