@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gravity Flip Runner</title>
+<meta name="claude:search" content="A one-button endless runner game played in the browser. A small robot runs through a sunset canyon, and tapping or pressing Space flips gravity so it runs along the floor or the ceiling, dodging gaps and spikes while collecting coins. It speeds up the longer you survive and keeps your best score. Similar to gravity-switching arcade runners and other one-tap mobile games.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#2a1438;--ink:#fff1dc;--soft:#d9b9c9;--accent:#1fc7b6;--coin:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+main{max-width:1040px;margin:0 auto;padding:20px 16px 32px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin-bottom:14px}
+h1{font:400 clamp(32px,6vw,48px)/1.05 "Lilita One",system-ui,sans-serif;margin:0;color:var(--ink)}
+header p{margin:0;color:var(--soft);font-weight:600}
+#stage{position:relative;aspect-ratio:16/9;border-radius:18px;overflow:hidden;border:4px solid #4b2340;box-shadow:0 14px 40px rgba(0,0,0,.45);background:#ff8a5c;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+canvas{display:block;width:100%;height:100%}
+#hud{position:absolute;inset:0 0 auto 0;display:flex;justify-content:space-between;padding:10px 16px;font:400 clamp(18px,3.2vw,28px)/1 "Lilita One",system-ui,sans-serif;color:#fff;text-shadow:0 2px 0 #4b2340;pointer-events:none}
+#overlay{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;background:rgba(42,20,56,.55);padding:16px}
+#overlay[hidden]{display:none}
+#overlay h2{font:400 clamp(30px,6vw,56px)/1.05 "Lilita One",system-ui,sans-serif;margin:0;color:#fff;text-shadow:0 3px 0 #4b2340}
+#overlay p{margin:0;font-weight:800;color:#fff1dc;font-size:clamp(14px,2.4vw,18px)}
+button{font:400 20px/1 "Lilita One",system-ui,sans-serif;border:0;border-radius:14px;cursor:pointer;min-height:44px}
+#play{background:var(--coin);color:#4b2340;padding:14px 30px;font-size:clamp(20px,3.5vw,28px);box-shadow:0 5px 0 #b8860b;margin-top:6px}
+#play:active{transform:translateY(3px);box-shadow:0 2px 0 #b8860b}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between;margin-top:16px;color:var(--soft);font-weight:600}
+.keys{display:flex;flex-wrap:wrap;gap:8px 18px}
+kbd{font:800 14px/1 Nunito,sans-serif;background:#4b2340;color:var(--ink);border-radius:6px;padding:4px 8px;border-bottom:3px solid #1c0c26}
+#mute{background:#4b2340;color:var(--ink);padding:10px 18px;font-size:16px}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Gravity Flip Runner</h1>
+    <p>Flip between floor and ceiling. Don't fall, don't touch the spikes.</p>
+  </header>
+
+  <div id="stage" aria-label="Game. Tap or press Space to flip gravity.">
+    <canvas id="c" width="800" height="450"></canvas>
+    <div id="hud"><span id="score">0</span><span id="best">Best 0</span></div>
+    <div id="overlay">
+      <h2 id="ovTitle">Gravity Flip Runner</h2>
+      <p id="ovText">Tap, click or press Space to flip gravity</p>
+      <button id="play">Play</button>
+    </div>
+  </div>
+
+  <div class="bar">
+    <div class="keys">
+      <span><kbd>Space</kbd> or <kbd>↑</kbd> <kbd>↓</kbd> flip</span>
+      <span>Tap the game on a phone</span>
+      <span>Coins are worth 10 points</span>
+    </div>
+    <button id="mute" aria-pressed="false">Sound on</button>
+  </div>
+</main>
+
+<script>
+{
+const W = 800, H = 450, CEIL = 70, FLOOR = 380;
+const PX = 180, PW = 30, PH = 34;
+const G = 2600, START_SPEED = 330, MAX_SPEED = 720;
+
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const stage = document.getElementById('stage');
+const $score = document.getElementById('score'), $best = document.getElementById('best');
+const overlay = document.getElementById('overlay'), ovTitle = document.getElementById('ovTitle'), ovText = document.getElementById('ovText');
+const playBtn = document.getElementById('play'), muteBtn = document.getElementById('mute');
+
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+};
+
+let S = { mode:'menu', best:0, muted:false };
+let scale = 1, dpr = 1;
+
+/* ---------- sound ---------- */
+let ac = null;
+function beep(freq, dur, type='square', vol=0.06, slide=0){
+  if (S.muted) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur);
+  } catch(e){}
+}
+
+/* ---------- world ---------- */
+const rand = (a,b) => a + Math.random()*(b-a);
+const hash = n => { const s = Math.sin(n*127.1)*43758.5453; return s - Math.floor(s); };
+const solid = (arr,a,b) => arr.some(s => s.x1 > a && s.x0 < b);
+
+function newRun(){
+  Object.assign(S, {
+    mode:'play', t:0, camX:0, speed:START_SPEED, score:0, coinsGot:0, shake:0, deadT:0,
+    floor:[{x0:-200,x1:900}], ceil:[{x0:-200,x1:900}], spikes:[], coins:[], parts:[], genX:900,
+    p:{ y:FLOOR-PH, vy:0, g:1, grounded:true, coyote:0, rot:0, run:0 }
+  });
+  ensure(W + 600);
+}
+
+function addSolid(a,b){ S.floor.push({x0:a,x1:b}); S.ceil.push({x0:a,x1:b}); }
+
+function ensure(to){
+  while (S.genX < to){
+    const sp = Math.min(MAX_SPEED, S.speed + 40);
+    // safe stretch: long enough to flip back at the current speed
+    const run = sp*0.55 + 150 + rand(0, 220);
+    addSolid(S.genX, S.genX + run);
+    if (Math.random() < 0.6){
+      const onFloor = Math.random() < 0.5;
+      const cy = onFloor ? FLOOR - PH/2 - 2 : CEIL + PH/2 + 2;
+      const mid = S.genX + run/2;
+      for (let i = -2; i <= 2; i++) S.coins.push({ x: mid + i*36, y: cy, got:false });
+    }
+    S.genX += run;
+
+    const side = Math.random() < 0.5 ? 'f' : 'c';
+    if (Math.random() < 0.5){
+      // gap on one side, the other side stays solid
+      const w = rand(90,160) + (sp - START_SPEED)*0.15;
+      (side === 'f' ? S.ceil : S.floor).push({ x0:S.genX, x1:S.genX + w });
+      S.genX += w;
+    } else {
+      const n = 1 + Math.floor(Math.random()*3), L = n*30;
+      addSolid(S.genX, S.genX + L);
+      for (let i = 0; i < n; i++) S.spikes.push({ x0:S.genX + i*30, x1:S.genX + i*30 + 30, side });
+      S.genX += L;
+    }
+  }
+}
+
+function prune(){
+  const cut = S.camX - 200;
+  S.floor = S.floor.filter(s => s.x1 > cut);
+  S.ceil = S.ceil.filter(s => s.x1 > cut);
+  S.spikes = S.spikes.filter(s => s.x1 > cut);
+  S.coins = S.coins.filter(c => c.x > cut && !c.got);
+}
+
+function burst(x, y, n, colors, power){
+  for (let i = 0; i < n; i++){
+    const a = Math.random()*Math.PI*2, v = rand(power*0.3, power);
+    S.parts.push({ x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, life:rand(0.4,0.9), max:0.9, r:rand(2,5), c:colors[i % colors.length] });
+  }
+}
+
+/* ---------- input ---------- */
+function flip(){
+  if (S.mode === 'menu') return start();
+  if (S.mode === 'dead'){ if (S.deadT > 0.5) start(); return; }
+  const p = S.p;
+  if (p.grounded || p.coyote > 0){
+    p.g *= -1; p.vy = p.g*120; p.grounded = false; p.coyote = 0;
+    beep(p.g === 1 ? 520 : 680, 0.09, 'square', 0.05, p.g === 1 ? -200 : 300);
+  }
+}
+
+function start(){
+  newRun();
+  overlay.hidden = true;
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  beep(440, 0.12, 'triangle', 0.07, 440);
+}
+
+function die(){
+  if (S.mode !== 'play') return;
+  S.mode = 'dead'; S.deadT = 0; S.shake = 14;
+  burst(PX + PW/2, S.p.y + PH/2, 28, ['#1fc7b6','#ffffff','#ffd23f','#2a1438'], 420);
+  beep(300, 0.35, 'sawtooth', 0.07, -240);
+  const total = Math.floor(S.score);
+  const newBest = total > S.best;
+  if (newBest){ S.best = total; store.set('gfr-best', String(total)); }
+  ovTitle.textContent = newBest && total > 0 ? 'New best!' : 'Ouch!';
+  ovText.textContent = `Score ${total}  ·  Coins ${S.coinsGot}  ·  Best ${S.best}`;
+  playBtn.textContent = 'Play again';
+  setTimeout(() => { if (S.mode === 'dead') overlay.hidden = false; }, 450);
+}
+
+stage.addEventListener('pointerdown', e => { e.preventDefault(); flip(); });
+playBtn.addEventListener('click', () => { if (S.mode !== 'play') start(); });
+addEventListener('keydown', e => {
+  if (e.target === muteBtn) return;
+  if (['Space','ArrowUp','ArrowDown','KeyW','KeyS','Enter'].includes(e.code)){
+    e.preventDefault();
+    if (!e.repeat) flip();
+  }
+});
+muteBtn.addEventListener('click', () => {
+  S.muted = !S.muted;
+  store.set('gfr-muted', S.muted ? '1' : '0');
+  muteBtn.textContent = S.muted ? 'Sound off' : 'Sound on';
+  muteBtn.setAttribute('aria-pressed', String(S.muted));
+});
+
+/* ---------- update ---------- */
+function update(dt){
+  for (const q of (S.parts || [])){ q.x += q.vx*dt; q.y += q.vy*dt; q.vy += 900*dt; q.life -= dt; }
+  if (S.parts) S.parts = S.parts.filter(q => q.life > 0);
+  if (S.shake) S.shake = Math.max(0, S.shake - 40*dt);
+
+  if (S.mode === 'dead'){ S.deadT += dt; return; }
+  if (S.mode !== 'play') return;
+
+  S.t += dt;
+  S.speed = Math.min(MAX_SPEED, START_SPEED + S.t*9);
+  S.camX += S.speed*dt;
+  ensure(S.camX + W + 600);
+  prune();
+
+  const p = S.p, px = S.camX + PX;
+  const surf = () => p.g === 1 ? S.floor : S.ceil;
+  const prevTop = p.y, prevBot = p.y + PH;
+
+  if (p.grounded){
+    if (!solid(surf(), px + 3, px + PW - 3)){ p.grounded = false; p.coyote = 0.09; }
+  } else {
+    p.coyote -= dt;
+    p.vy = Math.max(-1400, Math.min(1400, p.vy + p.g*G*dt));
+    p.y += p.vy*dt;
+  }
+
+  if (!p.grounded){
+    if (p.g === 1 && p.vy >= 0 && prevBot <= FLOOR + 2 && p.y + PH >= FLOOR && solid(S.floor, px + 3, px + PW - 3)){
+      p.y = FLOOR - PH; p.vy = 0; p.grounded = true;
+      burst(PX + PW/2, FLOOR, 6, ['#ffcf9e','#fff1dc'], 120);
+    } else if (p.g === -1 && p.vy <= 0 && prevTop >= CEIL - 2 && p.y <= CEIL && solid(S.ceil, px + 3, px + PW - 3)){
+      p.y = CEIL; p.vy = 0; p.grounded = true;
+      burst(PX + PW/2, CEIL, 6, ['#ffcf9e','#fff1dc'], 120);
+    }
+  }
+
+  // hit the side of a ledge after dropping into a gap
+  if (p.y + PH > FLOOR + 3 && solid(S.floor, px + 2, px + PW - 2)) return die();
+  if (p.y < CEIL - 3 && solid(S.ceil, px + 2, px + PW - 2)) return die();
+  if (p.y > H + 40 || p.y + PH < -40) return die();
+
+  const pa = px + 5, pb = px + PW - 5, pt = p.y + 5, pbt = p.y + PH - 5;
+  for (const s of S.spikes){
+    if (s.x1 - 7 < pa || s.x0 + 7 > pb) continue;
+    const top = s.side === 'f' ? FLOOR - 22 : CEIL, bot = s.side === 'f' ? FLOOR : CEIL + 22;
+    if (pbt > top && pt < bot) return die();
+  }
+
+  const cx = px + PW/2, cy = p.y + PH/2;
+  for (const c of S.coins){
+    if (!c.got && Math.abs(c.x - cx) < 24 && Math.abs(c.y - cy) < 26){
+      c.got = true; S.coinsGot++;
+      burst(c.x - S.camX, c.y, 8, ['#ffd23f','#fff6c2'], 160);
+      beep(988, 0.07, 'square', 0.04, 500);
+    }
+  }
+
+  p.run += dt*S.speed/40;
+  const target = p.g === 1 ? 0 : Math.PI;
+  p.rot += (target - p.rot)*Math.min(1, dt*14);
+  S.score = S.camX/20 + S.coinsGot*10;
+}
+
+/* ---------- draw ---------- */
+function drawBackground(cam){
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#ff7a59'); g.addColorStop(0.5, '#ffcf6b'); g.addColorStop(1, '#ff7a59');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+  ctx.fillStyle = 'rgba(255,246,214,.9)';
+  ctx.beginPath(); ctx.arc(W + 100 - ((cam*0.02 + 200) % (W + 200)), H/2, 58, 0, Math.PI*2); ctx.fill();
+
+  mesas(cam, 0.15, 170, '#f0906a', 110);
+  mesas(cam, 0.35, 120, '#e0645e', 70);
+}
+
+function mesas(cam, factor, step, color, maxH){
+  const off = cam*factor, first = Math.floor(off/step) - 1;
+  ctx.fillStyle = color;
+  for (let i = first; i < first + Math.ceil(W/step) + 3; i++){
+    const x = i*step - off, w = step*(0.6 + hash(i)*0.6), h = 30 + hash(i + 99)*maxH;
+    // rising from the floor
+    ctx.beginPath();
+    ctx.moveTo(x, FLOOR); ctx.lineTo(x + w*0.15, FLOOR - h); ctx.lineTo(x + w*0.85, FLOOR - h); ctx.lineTo(x + w, FLOOR);
+    ctx.fill();
+    // hanging from the ceiling (mirror world)
+    const h2 = 30 + hash(i + 47)*maxH;
+    ctx.beginPath();
+    ctx.moveTo(x + step*0.4, CEIL); ctx.lineTo(x + step*0.4 + w*0.15, CEIL + h2); ctx.lineTo(x + step*0.4 + w*0.85, CEIL + h2); ctx.lineTo(x + step*0.4 + w, CEIL);
+    ctx.fill();
+  }
+}
+
+function drawGround(arr, cam, isFloor){
+  for (const s of arr){
+    const x = Math.floor(s.x0 - cam), w = Math.ceil(s.x1 - s.x0) + 1;
+    if (x > W || x + w < 0) continue;
+    const y = isFloor ? FLOOR : 0, h = isFloor ? H - FLOOR : CEIL;
+    ctx.fillStyle = '#4b2340'; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = '#5e2d4f';
+    const startT = Math.floor(s.x0/40)*40;
+    for (let tx = startT; tx < s.x1; tx += 40){
+      const rx = tx - cam + 10, ry = isFloor ? FLOOR + 22 + ((tx/40) % 2)*14 : 20 + ((tx/40) % 2)*14;
+      if (tx + 22 < s.x1 && tx + 10 > s.x0) ctx.fillRect(rx, ry, 12, 6);
+    }
+    ctx.fillStyle = '#ff9f6b';
+    ctx.fillRect(x, isFloor ? FLOOR : CEIL - 8, w, 8);
+  }
+}
+
+function drawSpikes(cam){
+  ctx.fillStyle = '#fff3e0'; ctx.strokeStyle = '#4b2340'; ctx.lineWidth = 3; ctx.lineJoin = 'round';
+  for (const s of S.spikes){
+    const x = s.x0 - cam;
+    if (x > W || x + 30 < 0) continue;
+    ctx.beginPath();
+    if (s.side === 'f'){ ctx.moveTo(x + 2, FLOOR); ctx.lineTo(x + 15, FLOOR - 26); ctx.lineTo(x + 28, FLOOR); }
+    else { ctx.moveTo(x + 2, CEIL); ctx.lineTo(x + 15, CEIL + 26); ctx.lineTo(x + 28, CEIL); }
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+}
+
+function drawCoins(cam, t){
+  for (const c of S.coins){
+    if (c.got) continue;
+    const x = c.x - cam; if (x < -20 || x > W + 20) continue;
+    const sq = Math.abs(Math.cos(t*4 + c.x*0.05));
+    ctx.fillStyle = '#b8860b';
+    ctx.beginPath(); ctx.ellipse(x, c.y, 10*sq + 2, 10, 0, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#ffd23f';
+    ctx.beginPath(); ctx.ellipse(x, c.y, 8*sq + 1, 8, 0, 0, Math.PI*2); ctx.fill();
+  }
+}
+
+function drawRobot(x, y, rot, run, airborne){
+  ctx.save();
+  ctx.translate(x + PW/2, y + PH/2);
+  ctx.rotate(rot);
+  const ink = '#2a1438';
+  // scarf trailing behind
+  ctx.strokeStyle = '#ff4f8b'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-6, -4);
+  ctx.quadraticCurveTo(-18, -8 + Math.sin(run*2)*4, -28, -2 + Math.sin(run*2 + 1)*5); ctx.stroke();
+  // legs
+  ctx.strokeStyle = ink; ctx.lineWidth = 4;
+  const sw = airborne ? 0.6 : Math.sin(run*3);
+  ctx.beginPath(); ctx.moveTo(-5, 8); ctx.lineTo(-5 + sw*6, 17);
+  ctx.moveTo(5, 8); ctx.lineTo(5 - sw*6, 17); ctx.stroke();
+  // body
+  ctx.fillStyle = '#1fc7b6'; ctx.strokeStyle = ink; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.roundRect(-14, -14, 28, 24, 8); ctx.fill(); ctx.stroke();
+  // antenna
+  ctx.beginPath(); ctx.moveTo(2, -14); ctx.lineTo(4, -21); ctx.stroke();
+  ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(4, -22, 3.5, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+  // eye
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(4, -3, 7, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(6, -3, 3, 0, Math.PI*2); ctx.fill();
+  ctx.restore();
+}
+
+function draw(){
+  const cam = S.camX || 0, t = S.t || 0;
+  ctx.setTransform(scale*dpr, 0, 0, scale*dpr, 0, 0);
+  ctx.save();
+  if (S.shake) ctx.translate(rand(-S.shake, S.shake)*0.5, rand(-S.shake, S.shake)*0.5);
+
+  drawBackground(cam);
+  if (S.floor){
+    drawGround(S.floor, cam, true);
+    drawGround(S.ceil, cam, false);
+    drawSpikes(cam);
+    drawCoins(cam, t);
+    if (S.mode === 'play') drawRobot(PX, S.p.y, S.p.rot, S.p.run, !S.p.grounded);
+    for (const q of S.parts){
+      ctx.globalAlpha = Math.max(0, q.life/q.max); ctx.fillStyle = q.c;
+      ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  } else {
+    // menu: show the canyon and the robot idling
+    drawGround([{x0:-10,x1:W+10}], 0, true);
+    drawGround([{x0:-10,x1:W+10}], 0, false);
+    drawRobot(PX, FLOOR - PH, 0, performance.now()/200, false);
+  }
+  ctx.restore();
+
+  $score.textContent = S.mode === 'menu' ? '' : String(Math.floor(S.score || 0));
+  $best.textContent = 'Best ' + S.best;
+}
+
+function resize(){
+  const r = stage.getBoundingClientRect();
+  dpr = Math.min(2, window.devicePixelRatio || 1);
+  scale = r.width / W;
+  cv.width = Math.round(r.width*dpr); cv.height = Math.round(r.width*H/W*dpr);
+}
+const ro = new ResizeObserver(resize); ro.observe(stage);
+
+let last = performance.now();
+function frame(now){
+  const dt = Math.min(1/30, (now - last)/1000); last = now;
+  update(dt); draw();
+  requestAnimationFrame(frame);
+}
+
+function boot(data){
+  S.best = Math.max(Number(store.get('gfr-best')) || 0, Number(data && data.best) || 0);
+  S.muted = store.get('gfr-muted') === '1';
+  muteBtn.textContent = S.muted ? 'Sound off' : 'Sound on';
+  muteBtn.setAttribute('aria-pressed', String(S.muted));
+  resize();
+  requestAnimationFrame(frame);
+}
+
+window.claude?.hot?.snapshot?.(() => ({ best: S.best }));
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
