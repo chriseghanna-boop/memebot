@@ -1,0 +1,21 @@
+{
+  "_help": "Edit freely. searches: what to look up on YouTube. shorts_rpm: GUESSED dollars per 1,000 Shorts views [low, high] (YouTube publishes no official figures). effort: 1 = easy to make without showing your face, 5 = hard. policy_risk: how likely YouTube is to refuse to pay for typical videos in this niche (low / medium / high).",
+  "Personal finance": {"searches": ["money tips shorts", "investing explained shorts"], "shorts_rpm": [0.10, 0.40], "effort": 2, "policy_risk": "low"},
+  "Business stories": {"searches": ["business story shorts", "how this company makes money"], "shorts_rpm": [0.08, 0.30], "effort": 3, "policy_risk": "low"},
+  "AI and tech tips": {"searches": ["ai tools shorts", "iphone tricks shorts"], "shorts_rpm": [0.06, 0.25], "effort": 2, "policy_risk": "low"},
+  "Psychology facts": {"searches": ["psychology facts shorts", "human behavior facts"], "shorts_rpm": [0.04, 0.15], "effort": 1, "policy_risk": "medium"},
+  "History stories": {"searches": ["history facts shorts", "history story animated"], "shorts_rpm": [0.04, 0.15], "effort": 3, "policy_risk": "low"},
+  "Science and space": {"searches": ["space facts shorts", "what if science shorts"], "shorts_rpm": [0.04, 0.15], "effort": 3, "policy_risk": "low"},
+  "Geography and maps": {"searches": ["geography facts shorts", "map animation shorts"], "shorts_rpm": [0.04, 0.15], "effort": 3, "policy_risk": "low"},
+  "Health explained": {"searches": ["what happens to your body shorts", "health facts animation"], "shorts_rpm": [0.06, 0.25], "effort": 3, "policy_risk": "medium"},
+  "True crime and mystery": {"searches": ["true crime shorts", "unsolved mystery shorts"], "shorts_rpm": [0.03, 0.12], "effort": 3, "policy_risk": "medium"},
+  "Scary stories": {"searches": ["scary story shorts", "horror animation shorts"], "shorts_rpm": [0.03, 0.10], "effort": 2, "policy_risk": "medium"},
+  "Reddit stories": {"searches": ["reddit story shorts", "aita shorts"], "shorts_rpm": [0.02, 0.08], "effort": 1, "policy_risk": "high"},
+  "Motivation and stoicism": {"searches": ["stoicism shorts", "motivational speech shorts"], "shorts_rpm": [0.03, 0.12], "effort": 1, "policy_risk": "high"},
+  "Movie and TV recaps": {"searches": ["movie recap shorts", "movie scene explained shorts"], "shorts_rpm": [0.01, 0.06], "effort": 2, "policy_risk": "high"},
+  "Sports stories": {"searches": ["football facts shorts", "sports story shorts"], "shorts_rpm": [0.02, 0.10], "effort": 2, "policy_risk": "high"},
+  "Quizzes and puzzles": {"searches": ["quiz shorts", "riddle shorts"], "shorts_rpm": [0.02, 0.08], "effort": 1, "policy_risk": "medium"},
+  "Oddly satisfying": {"searches": ["satisfying video shorts", "3d animation satisfying shorts"], "shorts_rpm": [0.01, 0.06], "effort": 3, "policy_risk": "medium"},
+  "Cooking (hands only)": {"searches": ["easy recipe shorts", "asmr cooking shorts"], "shorts_rpm": [0.03, 0.12], "effort": 3, "policy_risk": "low"},
+  "Cars and machines": {"searches": ["car facts shorts", "how it works animation"], "shorts_rpm": [0.04, 0.15], "effort": 3, "policy_risk": "low"}
+}
