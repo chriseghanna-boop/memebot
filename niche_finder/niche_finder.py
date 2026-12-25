@@ -236,7 +236,7 @@ CSS = """body{font:16px/1.5 system-ui,sans-serif;max-width:1000px;margin:0 auto;
 h1{font-size:28px;margin:0 0 4px}h2{font-size:20px;margin:40px 0 4px}p{margin:6px 0;max-width:75ch}.dim{color:#5b6570}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;margin:16px 0;font-variant-numeric:tabular-nums}
 th,td{text-align:right;padding:8px 10px;border-bottom:1px solid #dde1e6;white-space:nowrap}th:first-child,td:first-child{text-align:left}
-th{font-size:13px;color:#5b6570}.ch{border-top:1px solid #dde1e6;padding:14px 0}.v{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+th{font-size:13px;line-height:1.3;color:#5b6570;white-space:normal;vertical-align:bottom}.ch{border-top:1px solid #dde1e6;padding:14px 0}.v{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
 .v a{width:200px;font-size:13px;line-height:1.35;overflow-wrap:anywhere}.v img{width:200px;height:112px;object-fit:cover;border-radius:6px;display:block;background:#dde1e6}
 a{color:#0b5cad}@media(prefers-color-scheme:dark){body{background:#14171a;color:#e6e9ec}.dim,th{color:#9aa4ae}th,td,.ch{border-color:#30363c}a{color:#7ab8f5}}"""
 
