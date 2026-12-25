@@ -14,12 +14,12 @@ Finds small, new YouTube Shorts channels that already get big views, and ranks n
 
 ```
 python niche_finder.py --niches 3    # quick first try
-python niche_finder.py               # everything, about 54 searches
+python niche_finder.py               # everything, about 63 searches
 ```
 
 Then open `data/report.html`. `data/channels.csv` has the same channels for Excel. The free limit is about 100 searches a day, so one full run a day. Run it weekly to see which niches are growing.
 
-`--days`, `--max-videos`, `--min-views` and `--region` change the limits. Edit `niches.json` to add your own niches and search words.
+`--only history,scary` runs just the niches you name. `--any-language` keeps non-English channels, which are removed by default because views from many other countries pay much less. `--days`, `--max-videos`, `--min-views` and `--region` change the limits. Edit `niches.json` to add your own niches and search words.
 
 ## How it works
 

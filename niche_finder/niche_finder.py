@@ -14,7 +14,11 @@ import os
 import re
 import statistics
 import sys
+import threading
 import time
+import unicodedata
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -27,6 +31,7 @@ SHORT_MAX_S = 180          # YouTube counts vertical videos up to 3 minutes as S
 SETTLE_DAYS = 3            # ignore newer videos when judging a channel: their views are still coming in
 KEEP_HISTORY_DAYS = 30     # YouTube's API rules limit how long its data may be stored
 PAID_VIEWS = 20_000_000    # Shorts views in 90 days a new channel needs to get paid, from 1 Feb 2027 (10M before that)
+ENGLISH_COUNTRIES = {"US", "GB", "CA", "AU", "NZ", "IE"}
 RISK_FACTOR = {"low": 1.0, "medium": 0.7, "high": 0.35}
 
 
@@ -37,15 +42,17 @@ class ApiError(Exception):
 class YouTube:
     def __init__(self, client, key=""):
         self.c, self.key, self.searches, self.other = client, key, 0, 0
+        self.lock = threading.Lock()
 
     def get(self, path, **params):
         # The key goes in a header, never in the web address, so it can't leak into logs or error messages.
         headers = {"X-Goog-Api-Key": self.key} if self.key else {}
         for attempt in range(3):
-            if path == "search":
-                self.searches += 1
-            else:
-                self.other += 1
+            with self.lock:
+                if path == "search":
+                    self.searches += 1
+                else:
+                    self.other += 1
             try:
                 r = self.c.get(f"{API}/{path}", params=params, headers=headers, timeout=30)
             except httpx.TransportError as e:
@@ -123,6 +130,23 @@ def is_small(channel, max_videos):
     return 1 <= int(channel["statistics"].get("videoCount", 0)) < max_videos
 
 
+def latin_share(texts):
+    letters = [ch for t in texts for ch in t if ch.isalpha()]
+    return sum("LATIN" in unicodedata.name(ch, "") for ch in letters) / len(letters) if letters else 1.0
+
+
+def is_english(channel, videos):
+    """YouTube's region setting doesn't filter by language, so judge from the videos' own language tags first,
+    then the writing in the titles, then the channel's country. Unknown counts as English."""
+    tags = Counter((v["snippet"].get("defaultAudioLanguage") or "").split("-")[0] for v in videos)
+    tags.pop("", None); tags.pop("zxx", None)                    # zxx = no speech
+    if tags:
+        return tags["en"] * 2 >= sum(tags.values())
+    if latin_share(v["snippet"]["title"] for v in videos) < 0.8:
+        return False
+    return channel["snippet"].get("country", "US") in ENGLISH_COUNTRIES
+
+
 # ---------------- judging channels and niches (no network) ----------------
 def study(channel, videos, now):
     """Numbers for one channel from its Shorts, or None if it has no Shorts old enough to judge."""
@@ -136,6 +160,7 @@ def study(channel, videos, now):
     first = min(parse_time(v["snippet"]["publishedAt"]) for v in videos)
     st = channel["statistics"]
     return {"id": channel["id"], "title": channel["snippet"]["title"],
+            "country": channel["snippet"].get("country", "?"),
             "subs": None if st.get("hiddenSubscriberCount") else int(st.get("subscriberCount", 0)),
             "videos": int(st.get("videoCount", 0)), "judged": len(views),
             "median": statistics.median(views), "average": statistics.mean(views),
@@ -172,16 +197,22 @@ def analyse(yt, name, cfg, args, now, seen):
                           now - timedelta(days=SETTLE_DAYS), args.region)
     info = yt.channels(dict.fromkeys(winners + ordinary))
 
-    base = [average_views(info[i]) for i in dict.fromkeys(ordinary) if i in info and is_small(info[i], args.max_videos)]
-    found = []
+    base = [average_views(info[i]) for i in dict.fromkeys(ordinary) if i in info and is_small(info[i], args.max_videos)
+            and (args.any_language or (info[i]["snippet"].get("country", "US") in ENGLISH_COUNTRIES
+                                       and latin_share([info[i]["snippet"]["title"]]) >= 0.8))]
+    found, look = [], []
     for i in dict.fromkeys(winners + ordinary):
         c = info.get(i)
         # Lifetime average includes the newest videos, so allow some slack before looking closer.
         if not c or i in seen or not is_small(c, args.max_videos) or average_views(c) < args.min_views * 0.5:
             continue
-        s = study(c, yt.uploads(c), now)
-        if s and qualifies(s, args.min_views):
-            seen.add(i); found.append(s)
+        look.append(c)
+    with ThreadPoolExecutor(8) as pool:
+        uploads = list(pool.map(yt.uploads, look))
+    for c, videos in zip(look, uploads):
+        s = study(c, videos, now)
+        if s and qualifies(s, args.min_views) and (args.any_language or is_english(c, videos)):
+            seen.add(c["id"]); found.append(s)
     found.sort(key=lambda c: -c["median"])
     n = {"name": name, "channels": found, "rpm": cfg["shorts_rpm"], "effort": cfg["effort"], "risk": cfg["policy_risk"],
          "typical_views": statistics.median(c["median"] for c in found) if found else 0,
@@ -211,7 +242,7 @@ def compare(niches, args, now):
     f = DATA / "history.json"
     runs = json.loads(f.read_text()) if f.exists() else []
     runs = [r for r in runs if parse_time(r["time"]) > now - timedelta(days=KEEP_HISTORY_DAYS)]
-    setup = [args.days, args.max_videos, args.min_views, args.region]
+    setup = [args.days, args.max_videos, args.min_views, args.region, args.any_language]
     for n in niches:
         old = next((r["found"][n["name"]] for r in reversed(runs) if r["setup"] == setup and n["name"] in r["found"]), None)
         n["change"] = None if old is None else len(n["channels"]) - old
@@ -222,12 +253,12 @@ def compare(niches, args, now):
 def write_csv(niches):
     with (DATA / "channels.csv").open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["niche", "channel", "link", "subscribers", "videos", "median_views", "average_views",
+        w.writerow(["niche", "channel", "country", "link", "subscribers", "videos", "median_views", "average_views",
                     "share_over_100k", "days_active"])
         for n in niches:
             for c in n["channels"]:
                 title = "'" + c["title"] if c["title"][:1] in "=+-@" else c["title"]   # don't let Excel run it
-                w.writerow([n["name"], title, f"https://www.youtube.com/channel/{c['id']}/shorts",
+                w.writerow([n["name"], title, c["country"], f"https://www.youtube.com/channel/{c['id']}/shorts",
                             "" if c["subs"] is None else c["subs"], c["videos"], round(c["median"]), round(c["average"]),
                             f"{c['hit_share']:.2f}", c["days_active"]])
 
@@ -258,7 +289,7 @@ def write_html(niches, args, now, note=""):
             vids = "".join(f"<a href='https://www.youtube.com/shorts/{e(v['id'])}'><img loading='lazy' alt='' src='{e(v['thumb'])}'>"
                            f"{e(v['title'])}<br><span class='dim'>{short_num(v['views'])} views</span></a>" for v in c["top"])
             parts += (f"<div class='ch'><a href='https://www.youtube.com/channel/{e(c['id'])}/shorts'><b>{e(c['title'])}</b></a>"
-                      f"<div class='dim'>{c['videos']} videos in {c['days_active']} days, {short_num(c['subs'])} subscribers. "
+                      f"<div class='dim'>Country {e(c['country'])}. {c['videos']} videos in {c['days_active']} days, {short_num(c['subs'])} subscribers. "
                       f"Middle video {short_num(c['median'])} views, average {short_num(c['average'])}, "
                       f"{c['hit_share']:.0%} over 100K.</div><div class='v'>{vids}</div></div>")
     page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -273,7 +304,8 @@ breakout channels show what can happen. A number in brackets is the change since
 90 days (or 8,000 watch hours of long videos in a year) before ads pay anything. This column is how many Shorts that takes if every one does as well as
 a breakout channel's middle video. Qualified views are lower than public views, so treat it as a minimum.</p>
 <p><b>What is guessed.</b> YouTube does not publish earnings, so dollars, policy risk and effort are estimates from niches.json. The score uses them.
-The tool also can't tell whether a channel is faceless: judge that from the pictures below.</p>{parts}</body></html>"""
+The tool also can't tell whether a channel is faceless: judge that from the pictures below.
+Non-English channels are removed where YouTube's tags show it, but some slip through. A channel can also appear under a niche it only loosely fits.</p>{parts}</body></html>"""
     (DATA / "report.html").write_text(page, encoding="utf-8")
 
 
@@ -295,6 +327,8 @@ def options(argv=None):
     p.add_argument("--min-views", type=int, default=100_000, help="average views a channel needs (default 100000)")
     p.add_argument("--region", default="US", help="country code (default US)")
     p.add_argument("--niches", type=int, help="only the first N niches, to save quota")
+    p.add_argument("--only", help="only niches whose name contains one of these words, e.g. --only history,scary")
+    p.add_argument("--any-language", action="store_true", help="keep channels that aren't in English")
     a = p.parse_args(argv)
     if a.days <= SETTLE_DAYS or not 2 <= a.max_videos <= 50 or a.min_views < 1 or (a.niches is not None and a.niches < 1):
         p.error(f"--days must be over {SETTLE_DAYS}, --max-videos 2 to 50, --min-views and --niches at least 1")
@@ -307,7 +341,10 @@ def main():
     if not key and not os.getenv("CLAUDE_CODE_REMOTE"):   # Claude's cloud sessions add the key on the way out
         sys.exit("No API key. Put YOUTUBE_API_KEY=your-key in niche_finder/.env (see README.md).")
     cfg = {k: v for k, v in json.loads((HERE / "niches.json").read_text(encoding="utf-8")).items() if not k.startswith("_")}
-    names = list(cfg)[:args.niches]
+    words = [w.strip().lower() for w in (args.only or "").split(",") if w.strip()]
+    names = [n for n in cfg if not words or any(w in n.lower() for w in words)][:args.niches]
+    if not names:
+        sys.exit(f"No niche matches --only {args.only}")
     planned = sum(len(cfg[n]["searches"]) + 1 for n in names)
     print(f"{len(names)} niches, {planned} searches (free limit: about 100 a day)")
     niches, seen, note = [], set(), ""

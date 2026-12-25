@@ -8,7 +8,7 @@ import niche_finder as N
 NOW = datetime(2026, 12, 25, tzinfo=timezone.utc)
 # id: (video count, views of each video)
 CH = {"good": (10, [400_000] * 10), "big": (900, [400_000] * 10), "lucky": (10, [5_000_000] + [500] * 9),
-      "dud": (10, [200] * 10), "long": (10, [400_000] * 10), "new": (2, [900_000] * 2)}
+      "dud": (10, [200] * 10), "long": (10, [400_000] * 10), "new": (2, [900_000] * 2), "hindi": (10, [400_000] * 10)}
 
 def fake(req, quota_after=None, calls=[]):
     p, q = req.url.path.rsplit("/", 1)[1], req.url.params
@@ -28,7 +28,7 @@ def fake(req, quota_after=None, calls=[]):
     out = []
     for vid in q["id"].split(","):
         i, k = vid.split("-")
-        out.append({"id": vid, "snippet": {"title": "t", "publishedAt": N.iso(NOW - timedelta(days=5 + int(k)))},
+        out.append({"id": vid, "snippet": {"title": "t", "defaultAudioLanguage": "hi" if i == "hindi" else "en-US", "publishedAt": N.iso(NOW - timedelta(days=5 + int(k)))},
                     "statistics": {"viewCount": str(CH[i][1][int(k)])},
                     "contentDetails": {"duration": "PT12M" if i == "long" else "PT45S"}})
     return httpx.Response(200, json={"items": out})
@@ -47,6 +47,15 @@ def test_only_real_breakouts():
 
 def test_channel_counts_once():
     assert N.analyse(yt(), "x", CFG, args, NOW, {"good"})["channels"] == []
+
+def test_language():
+    v = lambda tag, title="hello": {"snippet": {"title": title, **({"defaultAudioLanguage": tag} if tag else {})}}
+    c = lambda **k: {"snippet": k}
+    assert N.is_english(c(country="IN"), [v("en-GB")]) and not N.is_english(c(country="US"), [v("es"), v(None)])
+    assert not N.is_english(c(), [v(None, "\u0c05\u0c2e\u0c4d\u0c2e")]) and N.is_english(c(), [v(None)])
+    assert not N.is_english(c(country="IN"), [v(None)])
+    both = N.analyse(yt(), "x", CFG, N.options(["--any-language"]), NOW, set())
+    assert {x["id"] for x in both["channels"]} == {"good", "hindi"}
 
 def test_risk_lowers_score():
     n = N.analyse(yt(), "x", CFG, args, NOW, set())
