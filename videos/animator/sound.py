@@ -12,7 +12,7 @@ def voice(l):
     f = OUT / f"voice_{l['id']}.wav"
     if not f.exists():
         raw, f = OUT / f"tts_{l['id']}.wav", OUT / f"guide_{l['id']}.wav"
-        subprocess.run(["pico2wave", "-l", "en-GB", "-w", raw, l["text"].replace("...", ",")], check=True)
+        subprocess.run(["pico2wave", "-l", "en-GB", "-w", raw, l.get("say", l["text"]).replace("...", ",")], check=True)
         trim = "silenceremove=start_periods=1:start_threshold=-45dB,areverse"
         subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", raw, "-af", f"asetrate=16000*0.80,aresample={SR},atempo=1.08,{trim},{trim}", "-ac", "1", f], check=True)
     v, sr = sf.read(f); assert sr == SR and v.ndim == 1, f"{f} must be 44.1 kHz mono"
