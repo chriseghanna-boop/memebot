@@ -1,4 +1,5 @@
-const C=document.getElementById('c'),g=C.getContext('2d'),W=1080,H=1920,TAU=Math.PI*2;
+let g=document.getElementById('c').getContext('2d');
+const C=g.canvas,W=1080,H=1920,TAU=Math.PI*2;
 // ---------- helpers ----------
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t;
 const ease=(t,a,b)=>{t=clamp((t-a)/(b-a));return t*t*(3-2*t)};
@@ -107,9 +108,9 @@ function ghostArm(x,y,s,t,o){const R=o.rim,D='#c9d3d8',DD='#7f94a6';at(x,y,s,o.l
 // ---------- captions ----------
 function caption(t,words){const sets=[];words.forEach(w=>{const l=sets[sets.length-1];l&&l.length<(words.filter(q=>q.line===w.line).length===4?2:3)&&l[0].line===w.line?l.push(w):sets.push([w])});
   const set=sets.find((q,i)=>t>=q[0].s-.05&&t<Math.min(q[q.length-1].e+.35,sets[i+1]?sets[i+1][0].s-.05:1e9));if(!set)return;
-  let size=104;g.font=`${size}px Cap`;const gap=26,wd=()=>set.reduce((a,w)=>a+g.measureText(w.w).width,0)+gap*(set.length-1);while(wd()>900){size-=4;g.font=`${size}px Cap`}
+  let size=window.CAPSIZE||104;g.font=`${size}px Cap`;const gap=26,wd=()=>set.reduce((a,w)=>a+g.measureText(w.w).width,0)+gap*(set.length-1);while(wd()>900){size-=4;g.font=`${size}px Cap`}
   let x=(W-wd())/2;const y=1470;g.textBaseline='alphabetic';g.textAlign='center';
-  set.forEach(w=>{const m=g.measureText(w.w).width,on=t>=w.s&&t<w.e,p=on?1+.1*Math.sin(clamp((t-w.s)/.16)*Math.PI):1;at(x+m/2,y,p,0,()=>{g.lineJoin='round';g.lineWidth=24;g.strokeStyle='#0b0616';g.strokeText(w.w,0,0);g.fillStyle=on?'#ffd44d':'#fff';g.globalAlpha=1;g.fillText(w.w,0,0)});x+=m+gap})}
+  set.forEach(w=>{const m=g.measureText(w.w).width,on=t>=w.s&&t<w.e,p=on?1+.1*Math.sin(clamp((t-w.s)/.16)*Math.PI):1;at(x+m/2,y,p,0,()=>{g.lineJoin='round';g.lineWidth=window.CAPSIZE?14:24;g.strokeStyle='#0b0616';g.strokeText(w.w,0,0);g.fillStyle=on?'#ffd44d':'#fff';g.globalAlpha=1;g.fillText(w.w,0,0)});x+=m+gap})}
 function vignette(a){const d=g.createRadialGradient(540,900,500,540,960,1250);d.addColorStop(0,'#05020a00');d.addColorStop(1,'#05020a');g.save();g.globalAlpha=a;g.fillStyle=d;g.fillRect(0,0,W,H);g.restore()}
 function camera(cx,cy,z,f){g.save();g.translate(540,960);g.scale(z,z);g.translate(-cx,-cy);f();g.restore()}
 // ---------- more props ----------
@@ -157,5 +158,5 @@ const warp=(t,m)=>{for(let i=1;i<m.length;i++)if(t<m[i][0]||i===m.length-1){cons
 window.setup=(lines,end)=>{END=end;lines.forEach(l=>L[l.id]=l);CUT=cuts()};
 window.render=(t,words)=>{g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.fillStyle='#000';g.fillRect(0,0,W,H);let i=CUT.length-1;while(CUT[i][0]>t)i--;const o=CUT[i][2]||{},d=t-CUT[i][0];CUT[i][1](t);vignette(o.vig??.8);
  if(o.dip&&d<o.dip){g.globalAlpha=.6*(1-d/.2);g.fillStyle='#05020a';g.fillRect(0,0,W,H);g.globalAlpha=1}
- caption(t,words)};
+ if(window.post)post(t);caption(t,words)};
 window.ready=Promise.all([document.fonts.load('80px Cap'),document.fonts.load('80px Title')]);
