@@ -34,7 +34,7 @@ def steps(a, b, gap, v):
 D = 146.8; HIJ = [1, 16 / 15, 5 / 4, 4 / 3, 3 / 2, 8 / 5, 16 / 9, 2]        # D hijaz scale
 def tune(at, notes, gap=.75, v=.1):
     for i, k in enumerate(notes): put(pluck(D * HIJ[k]), at + i * gap, v, .9)
-steps(.02, S("close", -.2), 1.15, .22); put(creak(1.7), S("awake", -.5), .07, .8); put(boom(), S("awake", 1.3), .4, .5); put(breath(1.2), E("awake", .1), .1, .8)
+put(boom(), 0, .6, .5); put(hit(1.6), 0, .14, .8); steps(.12, S("close", -.2), .95, .26); put(boom(), S("close", -.22), .3, .5); put(creak(1.7), S("awake", -.5), .07, .8); put(boom(), S("awake", 1.3), .4, .5); put(breath(1.2), E("awake", .1), .1, .8)
 tune(S("call", -.3), [0, 2, 1, 0], .6); put(boom(), S("name", -.03), .65, .6); put(pluck(D / 2, 4), S("name"), .32, 1.); tune(E("name", .3), [4, 3, 2, 1, 0], .3, .08)
 tune(S("parents"), [4, 5, 4, 2, 3, 2, 1], .72, .07); put(clink(.3), E("sleep", -.5), .08, .3); steps(E("sleep", -.35), S("walks", -.3), .6, .13)
 steps(S("walks", -.2), S("open", -.35), 1.2, .24)

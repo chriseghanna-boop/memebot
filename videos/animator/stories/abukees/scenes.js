@@ -68,7 +68,16 @@ function bedroom(t,o={}){const d=o.day||0,L1=mix('#a9cfe8','#ffe9c8',d);soft(3,(
   add(()=>soft(10,()=>{g.globalAlpha=(o.beam??.5)*.55;[[300,150,520],[540,180,640],[780,150,520]].forEach(([x,w,h])=>{g.fillStyle=grad(0,950-h,0,1600,[[0,L1+'00'],[.45,L1+'aa'],[1,L1+'00']]);g.fill(P(`M${x-w/2},${950-h}H${x+w/2}L${x+w/2+170},1600H${x-w/2-20}Z`))});g.globalAlpha=1}));dust(t,40,L1,150,500,800,900)}
 function bed(x,y,s,c,rim){at(x,y,s,0,()=>{lit(P('M-400,60V-250Q-370,-290 -340,-250V60Z'),INK,rim,-5,3);lit(P('M350,60V-130Q375,-160 400,-130V60Z'),INK,rim,-5,3);lit(P('M-350,-96 Q0,-130 360,-90 V20 H-350Z'),c,rim,0,8);lit(P('M-330,-96 C-340,-160 -200,-172 -170,-104 Q-240,-84 -330,-96Z'),mix(c,rim,.4),rim,0,7);fill(P('M-350,14H360V36H-350Z'),INK);[-200,-60,90,230].forEach(a=>line(P(`M${a},-104 Q${a+26},-50 ${a+4},16`),mix(c,rim,.16),6))})}
 // ---------- scenes ----------
-function aDoor(t){const o=ease(t,L.awake.s-.5,L.awake.e-.2),px=lerp(-260,760,ease(t,L.drag.s-.5,L.close.s-.1)),peek=t<L.awake.s-.5;shot(t,1.03+t*.022,()=>{g.fillStyle='#030509';g.fillRect(-300,-300,1700,2600);
+function aHall(t){const k=ease(t,-1.2,L.close.s+.6),fl=.93+.07*Math.sin(t*15)*Math.sin(t*6);shot(t,1.02+t*.02,()=>{g.fillStyle='#05080d';g.fillRect(-300,-300,1700,2600);
+   // a corridor with one light at the far end, and him between it and you
+   soft(4,()=>{const q=[[-200,-200,360,470],[1280,-200,720,470],[1280,2000,720,1190],[-200,2000,360,1190]],w=(a,b,c1,c2,x0,y0,x1,y1)=>{g.fillStyle=grad(x0,y0,x1,y1,[[0,c1],[1,c2]]);g.fill(P(`M${q[a][0]},${q[a][1]}L${q[a][2]},${q[a][3]}L${q[b][2]},${q[b][3]}L${q[b][0]},${q[b][1]}Z`))};
+     w(0,1,'#070b11','#6a4420',0,-200,0,470);w(1,2,'#0a1018','#8a5626',1280,0,720,0);w(3,0,'#0a1018','#8a5626',-200,0,360,0);w(2,3,'#06090e','#c07a34',0,2000,0,1190);g.fillStyle='#ffd694';g.fillRect(360,470,360,720);
+     [.25,.5,.75].forEach(z=>{const x=lerp(-200,360,z),X=lerp(1280,720,z),y=lerp(-200,470,z),Y=lerp(2000,1190,z);line(P(`M${x},${Y}V${y}H${X}V${Y}`),'#0a0e14',34*(1.2-z))})});
+   glow(540,820,820,'#ffb24d',.62*fl);glow(540,820,330,'#ffe3b0',.8*fl);fog(1000,700,'#ffd9a0',.34,t,60);
+   soft(8,()=>{g.globalAlpha=.8;fill(P('M390,1330H720L1000,2100H120Z'),'#020306');g.globalAlpha=1});
+   const st=Math.abs(Math.sin(t*2.7));him(505+Math.sin(t*2.7)*14,lerp(1390,1640,k)-st*12,lerp(1.12,1.62,k),t,{rim:'#ffdf9e',tilt:-.07+Math.sin(t*2.7)*.05,eyes:.85+.15*Math.sin(t*9),lean:Math.sin(t*2.7)*.018});
+   fog(1560,460,'#c79a62',.4,t,-70,1200);dust(t,40,'#ffe3b0',100,300,900,1300)})}
+function aDoor(t){const o=ease(t,L.awake.s-.35,L.awake.e-.45),px=lerp(170,620,ease(t,L.close.s-.5,L.awake.s-.3)),peek=t<L.awake.s-.35;shot(t,1.06+(t-L.close.s)*.035,()=>{g.fillStyle='#030509';g.fillRect(-300,-300,1700,2600);
    const X=330,Y=1330,w=420,h=900,ang=o*.62;                                    // light behind the door
    soft(3,()=>{g.fillStyle=grad(0,300,0,1400,[[0,'#0a0f17'],[1,'#121a24']]);g.fillRect(-300,-300,1700,1630);for(let i=0;i<12;i++)line(P(`M${-200+i*130},-300V1330`),'#0d141d',4);g.fillStyle='#070b11';g.fillRect(-300,1330,1700,900)});
    const fl=.92+.08*Math.sin(t*13)*Math.sin(t*5);g.save();g.beginPath();g.rect(X,Y-h,w,h);g.clip();g.fillStyle=grad(0,Y-h,0,Y,[[0,'#c77a2e'],[.6,'#ffc56e'],[1,'#ffe2ab']]);g.fillRect(X,Y-h,w,h);fog(Y-200,900,'#fff0cf',.5,t,40);if(o>0)him(X+w*.62,Y+6,lerp(1.02,1.12,o),t,{rim:'#ffdf9e',tilt:-.16*ease(t,L.awake.e-.7,L.awake.e),eyes:ease(t,L.awake.e-.35,L.awake.e-.1)});g.restore();
@@ -128,4 +137,4 @@ function aPhone(t){const w=t>=L.why.s-.45,k=ease(t,L.why.s-.35,L.why.s+.9),e=eas
    else{g.fillStyle='#04060a';g.fillRect(250,300,600,1100);glow(700,700,520,'#5a8098',.4);soft(3,()=>him(lerp(680,590,k),1720,lerp(.9,1.42,k),t,{rim:'#8fb6d4',bag:0,tilt:.2*k,eyes:e}));   // the dark screen is a mirror
      at(420,1370,1.6,0,()=>{lit(P('M-44,-10C-110,6 -160,70 -170,190H170C160,70 110,6 44,-10Z'),'#020306','#3d5f7a',5,4);lit(P('M-62,20C-84,-40 -76,-126 0,-134C76,-126 84,-40 62,20C44,60 -44,60 -62,20Z'),'#020306','#3d5f7a',5,4)});add(()=>{g.globalAlpha=.1;fill(P('M250,300H560L330,1400H250Z'),'#cfe6f5')})}g.restore()});
   flash(ease(t,fin-.05,fin+.05),'#000')}
-function cuts(){const s=k=>L[k].s-.3;return [[0,aDoor],[s('call')-.2,aCard],[s('parents'),aBedtime],[s('walks'),aStreet],[s('open'),aOpen],[s('full'),aSack],[s('boy'),aTent],[s('window'),aWindow],[s('turn'),aTurn],[s('bed'),aBed],[s('morning'),aMorning,{vig:.5}],[s('time'),aPhone]]}
+function cuts(){const s=k=>L[k].s-.3;return [[0,aHall],[L.close.s-.22,aDoor],[s('call')-.2,aCard],[s('parents'),aBedtime],[s('walks'),aStreet],[s('open'),aOpen],[s('full'),aSack],[s('boy'),aTent],[s('window'),aWindow],[s('turn'),aTurn],[s('bed'),aBed],[s('morning'),aMorning,{vig:.5}],[s('time'),aPhone]]}
