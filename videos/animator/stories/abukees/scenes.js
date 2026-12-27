@@ -1,27 +1,7 @@
 // A film look instead of flat cartoon: dark shapes, one light source, drifting fog, blurred distance, glow and grain.
+document.write('<script src="film.js"><\/script>');
 window.CAPSIZE=88;
-const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c},INK='#04060b';
-// soft(k,fn): draw fn out of focus. Bigger k = blurrier.
-const SB={};function soft(k,fn){const key=k+'_'+(soft.d=(soft.d||0)+1),b=SB[key]||(SB[key]=[cv(W/k,H/k),cv(W/k,H/k)]),o=g,m=o.getTransform(),a=b[0].getContext('2d'),c=b[1].getContext('2d');
-  a.setTransform(1,0,0,1,0,0);a.clearRect(0,0,W,H);a.globalAlpha=1;a.setTransform(new DOMMatrix([1/k,0,0,1/k,0,0]).multiply(m));g=a;fn();g=o;soft.d--;
-  c.clearRect(0,0,W,H);c.filter='blur(1.6px)';c.drawImage(b[0],0,0);c.filter='none';o.save();o.setTransform(1,0,0,1,0,0);o.imageSmoothingQuality='high';o.drawImage(b[1],0,0,W,H);o.restore()}
-// fog: tileable cloud noise, tinted
-const FOGN=(()=>{const n=512,v=new Float32Array(n*n);[[4,.5],[8,.27],[16,.14],[32,.09]].forEach(([f,a],o)=>{const q=(i,j)=>rnd((i%f)*57+(j%f)*131+o*977+3);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const u=x/n*f,w=y/n*f,i=u|0,j=w|0,s=(u-i)**2*(3-2*(u-i)),r=(w-j)**2*(3-2*(w-j));v[y*n+x]+=a*lerp(lerp(q(i,j),q(i+1,j),s),lerp(q(i,j+1),q(i+1,j+1),s),r)}});return v})(),FC={};
-function fogTile(c){if(FC[c])return FC[c];const n=512,q=cv(n,n),x=q.getContext('2d'),d=x.createImageData(n,n),[r,gg,b]=hx(c);for(let i=0;i<n*n;i++){d.data[i*4]=r;d.data[i*4+1]=gg;d.data[i*4+2]=b;const y=(i/n|0)/n;d.data[i*4+3]=255*ease(FOGN[i],.36,.74)*Math.sin(Math.PI*y)**1.2}x.putImageData(d,0,0);return FC[c]=q}
-function fog(y,h,c,a,t,v=30,w=1500){const q=fogTile(c),o=((t*v)%w+w)%w;g.save();g.globalAlpha=a;for(let x=-w-300+o;x<1500;x+=w)g.drawImage(q,x,y-h/2,w+1,h);g.restore()}
-function dust(t,n,c,x0,y0,w,h){for(let i=0;i<n;i++){g.globalAlpha=.55*Math.max(0,Math.sin(t*.9+i*2.3));const r=1.5+3.2*rnd(i+4);fill(ell(x0+((rnd(i)*w+t*(8+14*rnd(i+9)))%w),y0+((rnd(i+60)*h+Math.sin(t*.5+i)*30-t*9*rnd(i+2))%h+h)%h,r,r),c)}g.globalAlpha=1}
-function grad(x0,y0,x1,y1,s){const d=g.createLinearGradient(x0,y0,x1,y1);s.forEach(([o,c])=>d.addColorStop(o,c));return d}
-function add(f){g.save();g.globalCompositeOperation='screen';f();g.restore()}
-// final pass on every frame: light bleeds, corners fall away, film grain
-const PB=[cv(135,240),cv(135,240)],GR=[0,1,2].map(k=>{const c=cv(256,256),x=c.getContext('2d'),d=x.createImageData(256,256);for(let i=0;i<65536;i++){const v=rnd(i+k*70001)*255;d.data[i*4]=d.data[i*4+1]=d.data[i*4+2]=v;d.data[i*4+3]=255}x.putImageData(d,0,0);return c});
-window.post=t=>{const a=PB[0].getContext('2d'),b=PB[1].getContext('2d');a.imageSmoothingQuality='high';a.drawImage(C,0,0,135,240);b.filter='blur(5px)';b.drawImage(PB[0],0,0);b.filter='none';
-  g.save();g.setTransform(1,0,0,1,0,0);g.imageSmoothingQuality='high';g.globalCompositeOperation='screen';g.globalAlpha=.42;g.drawImage(PB[1],0,0,W,H);
-  g.globalCompositeOperation='overlay';g.globalAlpha=.13;const f=Math.floor(t*15),ox=rnd(f)*300,oy=rnd(f+5)*300;for(let x=-ox;x<W;x+=384)for(let y=-oy;y<H;y+=384)g.drawImage(GR[f%3],x,y,384,384);g.restore();
-  const k=1-ease(t,0,.25);if(k>0){g.globalAlpha=k*.15;g.fillStyle='#000';g.fillRect(0,0,W,H);g.globalAlpha=1}};
-const drift=(t,k=1)=>[540+(Math.sin(t*.7)*9+Math.sin(t*1.9+1)*3)*k,960+(Math.cos(t*.6)*8+Math.sin(t*2.3)*3)*k];   // hand-held camera
-function shot(t,z,f,dx=0,dy=0){const[a,b]=drift(t);camera(a+dx,b+dy,z,f)}
 // ---------- him ----------
-function fingers(x,y,s,a,c,rim){at(x,y,s,a,()=>{lit(P('M-15,-30 C-22,0 -18,16 -13,24 L-26,84 L-9,42 L-8,112 L1,46 L10,108 L13,42 L28,82 L17,20 C20,4 18,-14 14,-30Z'),c,rim,-3,1)})}
 function sack(s,t,o={}){const R=o.rim||'#7fa8c8',c=o.c||'#0b0e15',m=o.move||0,b=k=>Math.sin(t*k)*m;at(0,0,s,0,()=>{const p=P(`M-26,-300 C-60,-270 ${-150-b(5)*16},-220 ${-172-b(7)*22},-120 C${-190+b(6)*18},-30 -140,4 -70,6 H80 C150,4 ${192+b(8)*20},-40 ${172+b(5.5)*26},-126 C${150+b(7)*14},-220 60,-270 26,-300Z`);lit(p,c,R,o.dx??-7,6,o.sh||'#06080d');
    g.save();g.clip(p);[[-10,-290,-120,-150,-130,-20],[4,-290,-30,-150,-44,0],[14,-290,70,-160,60,0],[20,-290,130,-190,140,-40]].forEach(q=>line(P(`M${q[0]},${q[1]} Q${q[2]},${q[3]} ${q[4]},${q[5]}`),o.fold||'#1c2836',5));g.restore();
    lit(P('M-30,-296 C-60,-340 -44,-372 -12,-352 C0,-380 26,-376 28,-350 C62,-360 52,-320 28,-296Z'),c,R,-5,5);line(P('M-34,-298 Q0,-284 34,-298'),o.rope||'#8a6a44',11)})}
@@ -42,22 +22,10 @@ function walk(x,y,s,t,o={}){const R=o.rim||'#8fb6d4',c=o.c||INK,q=Math.sin(t*2.6
    line(P('M-40,-480 C-130,-420 -190,-330 -236,-268'),c,42);line(P('M-52,-496 C-140,-436 -200,-346 -246,-284'),R,4);
    at(66,-560,1,.22+q*.02,()=>{lit(P('M-90,44 C-112,-50 -72,-150 26,-158 C76,-150 104,-104 118,-36 C112,16 84,44 50,60 C0,76 -60,72 -90,44Z'),c,R,-6,5);fill(P('M40,40 C22,-20 44,-92 84,-104 C104,-80 112,-52 112,-30 C104,10 76,34 40,40Z'),'#000')});
    line(P(`M62,-440 C118,-380 ${130+q*16},-300 ${128+q*26},-236`),c,34);line(P(`M54,-440 C104,-384 ${116+q*16},-300 ${113+q*26},-236`),R,3);fingers(128+q*26,-222,1,.05,mix(c,R,.1),R)})})}
-// ---------- the boy ----------
-function boyHead(t,o={}){const R=o.rim||'#ffcf8a',c=o.c||'#0a0d14';lit(P('M-66,20 C-84,-30 -78,-92 -40,-112 L-34,-134 L-14,-116 L4,-142 L18,-114 L44,-128 L46,-104 C80,-84 84,-30 66,20 C50,64 -50,64 -66,20Z'),c,R,o.dx??-6,5);lit(ell(-74,-16,12,18),c,R,-3,2);lit(ell(74,-16,12,18),c,R,3,2);
-  if(o.face){const e=o.eye??1,K=o.skin||'#8d9099',KD=mix(K,'#0a0d14',.42),H='#0f0d12';
-    [-74,74].forEach(a=>lit(ell(a,-12,12,18),KD,R,a>0?-4:-2,2));lit(P('M-66,-20 C-70,26 -44,66 0,68 C44,66 70,26 66,-20 C64,-92 -64,-92 -66,-20Z'),K,R,-5,3,KD);
-    lit(P('M-72,-14 C-88,-60 -76,-104 -42,-116 L-32,-136 L-12,-120 L6,-144 L20,-118 L46,-130 L48,-108 C82,-90 86,-50 72,-14 C68,-40 58,-52 44,-56 L30,-46 L16,-60 L-6,-48 L-20,-62 L-40,-50 C-56,-46 -66,-34 -72,-14Z'),H,R,-5,5);
-    [-26,26].forEach(a=>{const w=13,h=9*e;fill(ell(a,-8,w,h),'#dfe3e6');g.save();g.clip(ell(a,-8,w,h));fill(ell(a+(o.look||0)*5,-8,6.5,6.5),'#1c1210');g.restore();line(P(`M${a-14},${-9-h*.4} Q${a},${-12-h} ${a+14},${-9-h*.4}`),H,4);line(P(`M${a-15},${-27-e*3+(a<0?-e*2+2:-e*5+5)} Q${a},${-36-e*4} ${a+15},${-27-e*3+(a<0?-e*5+5:-e*2+2)}`),H,6)});
-    line(P('M-3,8 Q8,18 -2,20'),KD,4);if(o.smile)line(P('M-20,36 Q0,52 20,36'),'#3a1f22',5);else fill(ell(0,42,o.gasp?9:11,o.gasp?12:2.5),'#2a1418')}}
-function boyBack(x,y,s,t,o={}){const R=o.rim||'#a8cde8',c=o.c||'#070a10';at(x,y,s,0,()=>{lit(P('M-44,-10 C-110,6 -138,70 -146,190 L-150,520 H150 L146,190 C138,70 110,6 44,-10Z'),c,R,-5,5);[-60,0,60].forEach(a=>line(P(`M${a},30 V520`),mix(c,R,.12),6));at(0,-70+Math.sin(t*1.6)*3,1.05,o.tilt||0,()=>boyHead(t,{rim:R,c}))})}
 // ---------- places ----------
-const NIGHT=[[0,'#04070f'],[.5,'#0c1a2c'],[1,'#27425a']];
-const arch=(x,y,w,h)=>P(`M${x-w/2},${y}V${y-h+w/2}A${w/2},${w/2} 0 0 1 ${x+w/2},${y-h+w/2}V${y}Z`);
 // old Lebanese house: stone, red-tile roof, three tall arches
 function dar(x,y,s,c,rim,on,t){at(x,y,s,0,()=>{lit(P('M-230,0V-330H230V0Z'),c,rim,-5,4);for(let r=0;r<8;r++)for(let i=0;i<7;i++)if(rnd(x+r*9+i)>.55)line(P(`M${-215+i*64+(r%2)*26},${-300+r*40}h40`),mix(c,rim,.1),3);lit(P('M-262,-322 L-150,-440 H150 L262,-322Z'),mix(c,'#5a2418',.3),rim,-4,5);
   [[-92,60,150],[0,66,190],[92,60,150]].forEach(([a,w,h])=>{if(on>0){glow(a,-150,190,'#ffb24d',.34*on);fill(arch(a,-86,w,h),mix('#05070c','#ffc46a',on));line(P(`M${a},-86V${-86-h}M${a-w/2},-160H${a+w/2}`),mix('#05070c','#6a3a18',on),5)}else{fill(arch(a,-86,w,h),'#05070c');line(P(`M${a},-88V${-84-h}`),mix(c,rim,.2),4)}});lit(P('M-120,-84H120V-70H-120Z'),mix(c,rim,.12),rim,0,3)})}
-function cypress(x,y,h,c,rim,sw=0){lit(P(`M${x},${y} C${x-h*.16},${y-h*.2} ${x-h*.1},${y-h*.7} ${x+sw},${y-h} C${x+h*.1},${y-h*.7} ${x+h*.16},${y-h*.2} ${x},${y}Z`),c,rim,-4,3)}
-function ridge(y,amp,seed,c){let d=`M-300,${y}`;for(let x=-300;x<=1400;x+=85)d+=` L${x},${y-amp*(.35+.65*rnd(seed+x))*(.6+.4*Math.sin(x*.004+seed))}`;fill(P(d+' V2300 H-300Z'),c)}
 function village(t,on,far='#16283a',dim=1){soft(8,()=>{sky(NIGHT);stars(t,70,900,'#cfe4f5');glow(760,420,620,'#9cc6e4',.4*dim);fill(ell(760,420,120,120),'#e4f0f7');ridge(1150,420,3,'#1b3044');ridge(1230,260,17,'#13243499'.slice(0,7))});fog(1010,520,'#7fa6c0',.34,t,18);soft(5,()=>{[[70,1190,.62],[430,1160,.5],[820,1180,.6],[1080,1200,.66]].forEach(([x,y,s],i)=>dar(x,y,s,far,'#3d5f7a',on[i]||0,t));[250,620,960].forEach((x,i)=>cypress(x,1210,330+i*40,'#0c1823','#345068',Math.sin(t+i)*6))})}
 function lampPost(x,y,h,on,t){line(P(`M${x},${y}V${y-h}`),INK,15);lit(P(`M${x-34},${y-h} L${x-24},${y-h-70} H${x+24} L${x+34},${y-h}Z`),mix('#0a0d14','#ffd694',on),'#ffe9c4',-3,3);fill(P(`M${x-34},${y-h-68} L${x},${y-h-104} L${x+34},${y-h-68}Z`),INK);if(on>0){glow(x,y-h-35,560,'#ffb24d',.5*on);glow(x,y-h-35,150,'#ffe3b0',.8*on);add(()=>{g.globalAlpha=.16*on;g.fillStyle=grad(0,y-h,0,y,[[0,'#ffc877'],[1,'#ffc87700']]);g.fill(P(`M${x-26},${y-h}H${x+26}L${x+300},${y}H${x-300}Z`))})}}
 function cobbles(y,c,hi,t){g.fillStyle=grad(0,y,0,1920,[[0,c],[1,'#020306']]);g.fillRect(-300,y,1700,1400);for(let r=0;r<11;r++){const q=(r/11)**1.7,yy=y+16+q*700,w=60+q*210;for(let x=-300+(r%2)*w*.5;x<1400;x+=w){g.globalAlpha=(.34-.3*q)*(.5+.5*rnd(x+r));fill(ell(x+w/2,yy,w*.42,5+q*20),hi)}}g.globalAlpha=1}
@@ -66,7 +34,6 @@ function bedroom(t,o={}){const d=o.day||0,L1=mix('#a9cfe8','#ffe9c8',d);soft(3,(
    [[300,150,520],[540,180,640],[780,150,520]].forEach(([x,w,h])=>{const p=arch(x,950,w,h);fill(p,grad(0,300,0,950,[[0,mix('#1d3a55','#f3e3cc',d)],[1,mix('#6f9ab8','#fff6e6',d)]]));if(!d){g.save();g.clip(p);ridge(960,190,5,'#1b3044');[[x-20,950]].forEach(q=>cypress(q[0],q[1],190,'#0c1823','#345068'));if(o.pass)o.pass(x);g.restore()}line(p,mix('#04070c','#5a4a40',d),20);line(P(`M${x},950V${950-h}M${x-w/2},760H${x+w/2}`),mix('#04070c','#5a4a40',d),9)});fill(P('M180,950H900V976H180Z'),mix('#0b131d','#6a5a50',d));
    g.fillStyle=grad(0,1230,0,1920,[[0,mix('#0a121c','#6a5a4e',d)],[1,'#020306']]);g.fillRect(-300,1230,1700,1200)});
   add(()=>soft(10,()=>{g.globalAlpha=(o.beam??.5)*.55;[[300,150,520],[540,180,640],[780,150,520]].forEach(([x,w,h])=>{g.fillStyle=grad(0,950-h,0,1600,[[0,L1+'00'],[.45,L1+'aa'],[1,L1+'00']]);g.fill(P(`M${x-w/2},${950-h}H${x+w/2}L${x+w/2+170},1600H${x-w/2-20}Z`))});g.globalAlpha=1}));dust(t,40,L1,150,500,800,900)}
-function bed(x,y,s,c,rim){at(x,y,s,0,()=>{lit(P('M-400,60V-250Q-370,-290 -340,-250V60Z'),INK,rim,-5,3);lit(P('M350,60V-130Q375,-160 400,-130V60Z'),INK,rim,-5,3);lit(P('M-350,-96 Q0,-130 360,-90 V20 H-350Z'),c,rim,0,8);lit(P('M-330,-96 C-340,-160 -200,-172 -170,-104 Q-240,-84 -330,-96Z'),mix(c,rim,.4),rim,0,7);fill(P('M-350,14H360V36H-350Z'),INK);[-200,-60,90,230].forEach(a=>line(P(`M${a},-104 Q${a+26},-50 ${a+4},16`),mix(c,rim,.16),6))})}
 // ---------- scenes ----------
 function aHall(t){const k=ease(t,-1.2,L.close.s+.6),fl=.93+.07*Math.sin(t*15)*Math.sin(t*6);shot(t,1.02+t*.02,()=>{g.fillStyle='#05080d';g.fillRect(-300,-300,1700,2600);
    // a corridor with one light at the far end, and him between it and you
