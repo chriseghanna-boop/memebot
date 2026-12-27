@@ -109,7 +109,7 @@ function ghostArm(x,y,s,t,o){const R=o.rim,D='#c9d3d8',DD='#7f94a6';at(x,y,s,o.l
 function caption(t,words){const sets=[];words.forEach(w=>{const l=sets[sets.length-1];l&&l.length<(words.filter(q=>q.line===w.line).length===4?2:3)&&l[0].line===w.line?l.push(w):sets.push([w])});
   const set=sets.find((q,i)=>t>=q[0].s-.05&&t<Math.min(q[q.length-1].e+.35,sets[i+1]?sets[i+1][0].s-.05:1e9));if(!set)return;
   let size=window.CAPSIZE||104;g.font=`${size}px Cap`;const gap=26,wd=()=>set.reduce((a,w)=>a+g.measureText(w.w).width,0)+gap*(set.length-1);while(wd()>900){size-=4;g.font=`${size}px Cap`}
-  let x=(W-wd())/2;const y=1470;g.textBaseline='alphabetic';g.textAlign='center';
+  let x=(W-wd())/2;const y=window.CAPY||1470;g.textBaseline='alphabetic';g.textAlign='center';
   set.forEach(w=>{const m=g.measureText(w.w).width,on=t>=w.s&&t<w.e,p=on?1+.1*Math.sin(clamp((t-w.s)/.16)*Math.PI):1;at(x+m/2,y,p,0,()=>{g.lineJoin='round';g.lineWidth=window.CAPSIZE?14:24;g.strokeStyle='#0b0616';g.strokeText(w.w,0,0);g.fillStyle=on?'#ffd44d':'#fff';g.globalAlpha=1;g.fillText(w.w,0,0)});x+=m+gap})}
 function vignette(a){const d=g.createRadialGradient(540,900,500,540,960,1250);d.addColorStop(0,'#05020a00');d.addColorStop(1,'#05020a');g.save();g.globalAlpha=a;g.fillStyle=d;g.fillRect(0,0,W,H);g.restore()}
 function camera(cx,cy,z,f){g.save();g.translate(540,960);g.scale(z,z);g.translate(-cx,-cy);f();g.restore()}

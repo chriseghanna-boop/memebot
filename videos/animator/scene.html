@@ -2,4 +2,5 @@
 @font-face{font-family:Cap;src:url(baloo.woff2)}@font-face{font-family:Title;src:url(grenze.woff2)}
 body{margin:0;background:#000}canvas{display:block}</style><canvas id="c" width="1080" height="1920"></canvas>
 <script src="lib.js"></script>
+<script>if(new URLSearchParams(location.search).get('d3'))document.write('<script src="three.bundle.js"><\/script><script src="lib3d.js"><\/script>')</script>
 <script>document.write(`<script src="stories/${new URLSearchParams(location.search).get('story')}/scenes.js"><\/script>`)</script>

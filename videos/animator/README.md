@@ -12,3 +12,7 @@ ffmpeg -i out/silent.mp4 -i out/mix.wav -c:v copy -af aresample=176400,alimiter=
 ```
 
 To replace the stand-in voice, save one recording per line as `out/voice_ID.wav` (mono 44.1 kHz, IDs are in the story's `lines.json`) and run both steps again. The picture, captions and effects follow the length of the recordings. Fonts: Baloo 2 and Grenze Gotisch, both under the SIL Open Font License.
+
+## 3D stories
+
+A story whose `scenes.js` uses `THREE` is drawn in real 3D (24 fps, about 7 minutes to render). `lib3d.js` has the characters (`doll`, `pose`), living shadows (`shade`, `cast`) and automatic camera framing (`fit`, `shotFit`). `three.bundle.js` is three.js (MIT licence). An optional `voice.json` in the story folder changes the voice. See `stories/shadowtown`. For quieter mixes, add `volume=2.6dB,` before `aresample` in the sound command.
