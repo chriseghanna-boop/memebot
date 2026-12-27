@@ -1,7 +1,137 @@
-[{"id":"egg","gap":0.12,"text":"In this town, you get an egg when you turn 10.","say":"In this town, you get an egg when you turn ten."},
- {"id":"life","gap":0.12,"text":"Whatever hatches protects you for life."},
- {"id":"dragon","gap":0.2,"text":"My best friend got a dragon."},
- {"id":"rex","gap":0.75,"text":"The school bully got a T-rex.","say":"The school bully got a tee rex."},
- {"id":"igot","gap":1.0,"text":"And I got..."},
- {"id":"blob","gap":1.1,"text":"a blob."},
- {"id":"burp","gap":1.5,"text":"It burped."}]
+[
+ {
+  "id": "egg",
+  "gap": 0.12,
+  "text": "In this town, you get an egg when you turn 10.",
+  "say": "In this town, you get an egg when you turn ten."
+ },
+ {
+  "id": "life",
+  "gap": 0.12,
+  "text": "Whatever hatches protects you for life."
+ },
+ {
+  "id": "dragon",
+  "gap": 0.2,
+  "text": "My best friend got a dragon."
+ },
+ {
+  "id": "rex",
+  "gap": 0.75,
+  "text": "The school bully got a T-rex.",
+  "say": "The school bully got a tee rex."
+ },
+ {
+  "id": "igot",
+  "gap": 1.0,
+  "text": "And I got..."
+ },
+ {
+  "id": "blob",
+  "gap": 1.1,
+  "text": "a blob."
+ },
+ {
+  "id": "burp",
+  "gap": 1.5,
+  "text": "It burped."
+ },
+ {
+  "id": "laugh",
+  "gap": 1.35,
+  "text": "Everyone laughed at us."
+ },
+ {
+  "id": "fly",
+  "gap": 0.3,
+  "text": "My friend's dragon could fly."
+ },
+ {
+  "id": "smash",
+  "gap": 0.3,
+  "text": "The bully's T-rex could smash a car.",
+  "say": "The bully's tee rex could smash a car."
+ },
+ {
+  "id": "fear",
+  "gap": 0.75,
+  "text": "Mine was scared of a butterfly."
+ },
+ {
+  "id": "love",
+  "gap": 1.0,
+  "text": "But I loved him anyway. So I called him Bob."
+ },
+ {
+  "id": "shake",
+  "gap": 0.6,
+  "text": "Then one day, the ground started to shake."
+ },
+ {
+  "id": "giant",
+  "gap": 0.5,
+  "text": "A giant monster was coming. Bigger than the whole town!"
+ },
+ {
+  "id": "ran",
+  "gap": 0.35,
+  "text": "The dragon ran away. The T-rex ran away.",
+  "say": "The dragon ran away. The tee rex ran away."
+ },
+ {
+  "id": "cry",
+  "gap": 0.25,
+  "text": "Even the bully cried for his mum."
+ },
+ {
+  "id": "walk",
+  "gap": 0.5,
+  "text": "But Bob didn't run. He walked right up to it."
+ },
+ {
+  "id": "no",
+  "gap": 0.25,
+  "text": "I screamed, Bob! No! Come back!"
+ },
+ {
+  "id": "mouth",
+  "gap": 0.4,
+  "text": "The monster bent down, and opened its huge mouth..."
+ },
+ {
+  "id": "said",
+  "gap": 0.5,
+  "text": "And Bob said..."
+ },
+ {
+  "id": "mum",
+  "gap": 0.55,
+  "text": "Mum?",
+  "rate": 1.75
+ },
+ {
+  "id": "find",
+  "gap": 1.0,
+  "text": "She'd been looking for her egg this whole time."
+ },
+ {
+  "id": "guard",
+  "gap": 0.55,
+  "text": "Now we've got the biggest bodyguard in town."
+ },
+ {
+  "id": "nobody",
+  "gap": 0.35,
+  "text": "And nobody laughs at Bob anymore."
+ },
+ {
+  "id": "burps",
+  "gap": 0.4,
+  "text": "But the burping?"
+ },
+ {
+  "id": "fam",
+  "gap": 2.3,
+  "text": "Runs in the family."
+ }
+]
