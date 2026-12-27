@@ -1,0 +1,7 @@
+[{"id":"egg","gap":0.12,"text":"In this town, you get an egg when you turn 10.","say":"In this town, you get an egg when you turn ten."},
+ {"id":"life","gap":0.12,"text":"Whatever hatches protects you for life."},
+ {"id":"dragon","gap":0.2,"text":"My best friend got a dragon."},
+ {"id":"rex","gap":0.75,"text":"The school bully got a T-rex.","say":"The school bully got a tee rex."},
+ {"id":"igot","gap":1.0,"text":"And I got..."},
+ {"id":"blob","gap":1.1,"text":"a blob."},
+ {"id":"burp","gap":1.5,"text":"It burped."}]
