@@ -24,6 +24,8 @@ for n, (l, v) in enumerate(zip(LINES, V)):
     s = t0 + l["gap"]; t0 = e = s + len(v) / SR; L[l["id"]] = (s, e)
     if l.get("card"): continue                                   # the title card shows this line instead of a caption
     ws = l["text"].split(); size = np.array([len(w) + 2 + 2 * w.endswith((",", ".")) for w in ws]); edge = np.r_[0, np.cumsum(size) / size.sum()] * (e - s) + s
+    f = OUT / f"words_{l['id']}.json"                              # exact word times, when the voice came with them
+    if f.exists(): edge = np.array(json.loads(f.read_text())) + s
     words += [{"w": w, "s": round(edge[i], 3), "e": round(edge[i + 1], 3), "line": n} for i, w in enumerate(ws)]
 END = round(t0 + 1.3, 2)
 (OUT / "timing.json").write_text(json.dumps({"end": END, "words": words, "lines": [{"id": k, "s": round(s, 3), "e": round(e, 3)} for k, (s, e) in L.items()]}))

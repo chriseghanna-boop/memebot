@@ -32,3 +32,5 @@ put(buzz(.4), S("phone", -.4), .16, .1); put(buzz(.4), S("phone", .15), .13, .1)
 put(drone(END - S("phone"), 52), S("phone"), .08, .4); put(riser(1.4), E("work", -.8), .08, .5)
 # LEVELS
 level(out, S("torch", -.25), .1); level(S("hoof", -.3), S("hoof", .35), .3); level(E("down", -.3), E("down", -.05), .1); level(E("run", -.05), S("down"), .3)
+if any(OUT.glob("voice_*.wav")):                       # a real voice needs far less treatment than the stand-in
+    body = dry + .25 * band(dry, 90, 260); vox[:] = body + wh * .12; a = int(S("work", -.1) * SR); vox[a:] = body[a:] * .8 + wh[a:] * .6

@@ -13,3 +13,5 @@ Built from what worked on small channels: a question in the first second, someth
 **The clues:** both shadows have donkey ears, and the note on the wall says "At work till 9. Mum x".
 
 **Cover:** the first frame, both mums under A and B.
+
+**Voice:** ElevenLabs, voice "George", made with `animator/elevenlabs.py`. On their free plan, check the rules before posting (credit needed, no money-making use).
