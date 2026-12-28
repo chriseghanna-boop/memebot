@@ -1,7 +1,7 @@
 """The Wrong Number. Runs inside sound.py. Light tune, soft block steps in time with hops.js, a pop for every message. The tune stops for the sad part and comes back warmer."""
 exec((STORY.parent / "abukees" / "effects.py").read_text().split("def steps(")[0].replace('"why"', '"cheat"'))
 vox[:] = dry; wet *= .15
-HOPS = json.loads((STORY / "hops.js").read_text()[len("const HOPS="):].rstrip(";\n"))
+HOPS = json.loads((STORY.parent.parent / "hops.js").read_text()[len("const HOPS="):].rstrip(";\n"))
 def pop(f):
     x = T(.13); return np.sin(2 * np.pi * np.cumsum(np.interp(x, [0, .05, .13], [f, f * 1.7, f * 1.6])) / SR) * np.exp(-x * 26) * np.minimum(x * 300, 1)
 def step(soft):
