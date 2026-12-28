@@ -1,10 +1,10 @@
 """python elevenlabs.py STORY OUTDIR [FOLDER] : read the story with an ElevenLabs voice -> OUTDIR/voice_ID.wav + words_ID.json. Then run sound.py as usual.
 The key is added by the network proxy, never written here. FOLDER reuses a reading already made there, so it costs no credits.
 In lines.json: "tone" = how to say it, e.g. "[whispers]"; "read" = spoken text when it differs from the caption (same number of words)."""
-import base64, json, subprocess, sys, urllib.request
+import base64, json, os, subprocess, sys, urllib.request
 from pathlib import Path
 import numpy as np, soundfile as sf
-HERE, OUT = Path(__file__).parent, Path(sys.argv[2]); LINES = json.loads((HERE / "stories" / sys.argv[1] / "lines.json").read_text()); GEORGE = "JBFqnCBsd6RMkjVDRZzb"
+HERE, OUT = Path(__file__).parent, Path(sys.argv[2]); LINES = json.loads((HERE / "stories" / sys.argv[1] / "lines.json").read_text()); GEORGE = os.environ.get("VOICE", "JBFqnCBsd6RMkjVDRZzb")   # VOICE=<id> picks another speaker
 text, spans = "", []
 for l in LINES:
     text += (l["tone"] + " " if "tone" in l else ""); i = len(text); text += l.get("read", l["text"]); spans.append((l, i, len(text))); text += "\n\n"

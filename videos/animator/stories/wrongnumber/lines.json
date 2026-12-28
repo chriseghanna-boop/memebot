@@ -1,0 +1,11 @@
+[{"id":"hook","gap":0.1,"text":"I've been texting the wrong number for two years.","tone":"[casual, storytelling]"},
+ {"id":"thought","gap":0.15,"text":"I thought it was my grandad."},
+ {"id":"night","gap":0.15,"text":"Every night I'd send, goodnight Grandad. And he'd send, goodnight champ.","tone":"[warm]"},
+ {"id":"love","gap":0.15,"text":"So last week I told him, I love our texts."},
+ {"id":"what","gap":0.2,"text":"He goes... what texts? I don't own a phone.","tone":"[confused]"},
+ {"id":"who","gap":0.3,"text":"So I texted, who is this?","tone":"[nervous]"},
+ {"id":"dots","gap":0.2,"text":"It typed for ten minutes.","tone":"[quietly]"},
+ {"id":"sorry","gap":0.4,"text":"Then it said... sorry. I lost my grandson. You sounded just like him.","tone":"[softly, sad]"},
+ {"id":"dinner","gap":0.5,"text":"So we invited him for dinner.","tone":"[warm]"},
+ {"id":"two","gap":0.15,"text":"Now I've got two grandads. They play chess every Sunday.","tone":"[happy]"},
+ {"id":"cheat","gap":0.2,"text":"They both cheat.","tone":"[deadpan]"}]
