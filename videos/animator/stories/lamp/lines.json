@@ -1,5 +1,5 @@
 [{"id":"town","gap":0.15,"text":"In this town, every kid gets a lamp.","tone":"[mysterious, quiet]"},
- {"id":"jinn","gap":0.3,"text":"There's a jinn inside. It shows you anything you want.","tone":"[whispers]"},
+ {"id":"jinn","gap":0.3,"text":"There's a genie inside. It shows you anything you want.","tone":"[whispers]"},
  {"id":"cost","gap":0.35,"text":"But every time you look, it takes a minute of your life.","tone":"[ominous]"},
  {"id":"dad","gap":0.45,"text":"Dad never puts his down."},
  {"id":"thirty","gap":0.6,"text":"He's thirty.","tone":"[flat, unsettled]"},
