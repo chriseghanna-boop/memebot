@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#000}canvas{display:block}</style><canvas id="c" width="1080" height="1080"></canvas>
+<script src="lib.js"></script><script src="film.js"></script><script>
+// Channel picture for Dawgyfolk: a hooded storyteller dog under the moon. Everything important sits inside the round crop.
+function draw(){const Y='#ffd23f',R='#ffe2a0',F='#6b4030',FD='#1d1218',H='#6d1f35',HD='#1e0a18';
+ g.fillStyle=grad(0,0,0,1080,[[0,'#0b1030'],[.6,'#27336b'],[1,'#1a1a48']]);g.fillRect(0,0,1080,1080);stars(1,60,900,'#dcecf5');
+ glow(540,440,760,'#ffb347',.75);fill(ell(540,440,392,392),'#ffe6b0');[[-230,-150,60],[250,-190,44],[-290,60,34],[290,40,52]].forEach(([a,b,r])=>fill(ell(540+a,440+b,r,r),'#f4cf8c'));
+ // cloak and hood
+ lit(P('M70,1120 C90,900 190,800 330,760 L750,760 C890,800 990,900 1010,1120Z'),H,R,-12,10,HD);
+ lit(P('M540,176 C350,190 236,330 236,540 C236,690 300,800 400,870 H680 C780,800 844,690 844,540 C844,330 730,190 540,176Z'),H,R,-14,10,HD);
+ fill(P('M540,262 C396,270 306,390 306,550 C306,690 370,800 460,850 H620 C710,800 774,690 774,550 C774,390 684,270 540,262Z'),'#0c0610');
+ // ears: one up through the hood, one flopped
+ glow(540,300,420,'#ffd98a',.25);lit(P('M330,372 C262,300 232,190 246,84 C340,112 430,190 462,292Z'),F,R,-10,8,FD);fill(P('M342,328 C298,268 278,206 280,146 C338,174 392,226 418,284Z'),'#a5605a');
+ lit(P('M622,290 C660,190 740,120 838,112 C900,150 924,240 900,330 C862,300 820,282 784,292 C760,320 748,350 742,378Z'),F,R,-10,8,FD);
+ // head
+ lit(P('M540,282 C410,282 338,372 338,500 C338,600 392,650 420,720 C446,800 490,836 540,836 C590,836 634,800 660,720 C688,650 742,600 742,500 C742,372 670,282 540,282Z'),F,R,-12,8,FD);
+ fill(P('M540,300 C512,380 508,470 500,540 C470,580 436,620 436,690 C442,780 486,822 540,822 C594,822 638,780 644,690 C644,620 610,580 580,540 C572,470 568,380 540,300Z'),'#d9b48a');
+ soft(8,()=>{g.globalAlpha=.55;fill(ell(630,720,70,120),'#5a3428');fill(ell(440,500,74,60),'#120a10');fill(ell(640,500,74,60),'#120a10');g.globalAlpha=1});
+ // eyes
+ [[436,-1],[644,1]].forEach(([x,q])=>{glow(x,492,120,Y,.5);at(x,492,1,q*.2,()=>{const E=P('M-62,6 Q-10,-54 62,-14 Q30,42 -62,6Z'),M=q<0?E:P('M62,6 Q10,-54 -62,-14 Q-30,42 62,6Z');fill(M,'#fff3bf');g.save();g.clip(M);fill(ell(0,-6,40,40),Y);fill(ell(0,-6,19,21),'#140a08');fill(ell(-9,-16,8,8),'#fff');g.restore();line(M,'#120a0c',9)});line(P(q<0?`M362,430 Q430,408 500,452`:`M718,430 Q650,408 580,452`),'#120a0c',20)});
+ // nose and grin
+ fill(P('M470,628 C470,592 610,592 610,628 C610,668 566,694 540,694 C514,694 470,668 470,628Z'),'#140c12');fill(ell(514,620,18,9,-.3),'#8d7f8c');
+ line(P('M540,694V726'),'#140c12',11);const m=P('M416,704 C450,754 506,754 540,724 C574,754 630,754 664,704 C652,790 600,812 540,812 C480,812 428,790 416,704Z');fill(m,'#2a0a12');g.save();g.clip(m);for(let i=0;i<9;i++){const x=436+i*26,l=(i==1||i==7)?56:26;fill(P(`M${x-13},700h26v${26+10*Math.abs(Math.sin(i))}l-13,${l}l-13,-${l}Z`),'#fff6df')}g.restore();line(m,'#140c12',9);
+ const d=g.createRadialGradient(540,520,380,540,540,640);d.addColorStop(0,'#05020a00');d.addColorStop(1,'#05020a70');g.fillStyle=d;g.fillRect(0,0,1080,1080)}
+</script>
