@@ -1,0 +1,2 @@
+// Thirteen. THREE. SMOOTH30. A mystery in ancient Lebanon: Grandpa counts the giant statues every morning. people.js, world.js, house.js, props.js = who, where and what; shots.js = the film. Look comes from ../../cine.js.
+document.write(['cine.js','stories/thirteen/people.js','stories/thirteen/world.js','stories/thirteen/house.js','stories/thirteen/props.js','stories/thirteen/shots.js'].map(f=>'<script src="'+f+'"><\/script>').join(''));
