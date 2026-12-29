@@ -2,9 +2,9 @@
 
 About 64 seconds, blocky 3D. Made with `animator/stories/imfine`, on the people and street from The Last Egg. Voices Liam and Alice from ElevenLabs. Our own story, characters and tune.
 
-**YouTube title:** In this town, every time you lie, you shrink 😭 (voice: elevenlabs.io) #inthistown #animation #story
+**YouTube title:** In this town, every time you lie, you shrink 😭 #inthistown #animation #story
 
-**TikTok:** In this town, every time you lie, you shrink... 😭 (voice: elevenlabs.io) #inthistown #animation #storytime #sad #fyp
+**TikTok:** In this town, every time you lie, you shrink... 😭 #inthistown #animation #storytime #sad #fyp
 
 **Pinned comment:** Be honest... are you okay? 💛
 

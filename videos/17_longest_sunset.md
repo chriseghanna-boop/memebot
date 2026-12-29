@@ -30,5 +30,5 @@ Frontier town, 1881. Cole (boy, tells the story) and Amos (old gunslinger).
 26. COLE: The sunset was standing up.
 
 Hidden: the two mountains beside the sun in the first shot are knees. Flickering shadows from the start. Ash on every hat.
-Title: The sun has been setting here for 40 years 🌅🔥 (voice: elevenlabs.io)
+Title: The sun has been setting here for 40 years 🌅🔥
 Pinned: Go back to the first shot. Did you see him? 👀

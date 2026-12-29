@@ -2,9 +2,9 @@
 
 About 107 seconds, blocky 3D with a new film look (soft shadows, blur, glow, reflecting sea). Made with `animator/stories/thirteen` and the look engine `animator/cine.js`. Voices Liam (Elias) and Bill (Grandpa) from ElevenLabs. Our own story, characters and sounds. Set in ancient Lebanon.
 
-**YouTube title:** There are meant to be 12 giant statues. Count them 🗿🌊 (voice: elevenlabs.io) #inthistown #animation #story
+**YouTube title:** There are meant to be 12 giant statues. Count them 🗿🌊 #inthistown #animation #story
 
-**TikTok:** There are meant to be 12 statues. Go back to the start and count them 👀🗿 (voice: elevenlabs.io) #inthistown #animation #storytime #scary #fyp
+**TikTok:** There are meant to be 12 statues. Go back to the start and count them 👀🗿 #inthistown #animation #storytime #scary #fyp
 
 **Pinned comment:** How many did you count? 👀
 

@@ -2,9 +2,9 @@
 
 About 43 seconds, made with `animator/stories/memories`, voice "George" from ElevenLabs. Our own story, third in the "In this town" series. A boy sells his memories; the shopkeeper is the dad he sold. The last second shows him selling it again, and runs straight into the first shot.
 
-**YouTube title:** In this town, you can sell your memories. 🫙 (voice: elevenlabs.io) #inthistown #animation #shorts
+**YouTube title:** In this town, you can sell your memories. 🫙 #inthistown #animation #shorts
 
-**TikTok:** In this town, you can sell your memories. 🫙 wait for the last line... (voice: elevenlabs.io) #inthistown #animation #storytime #sadstory #fyp
+**TikTok:** In this town, you can sell your memories. 🫙 wait for the last line... #inthistown #animation #storytime #sadstory #fyp
 
 **Pinned comment:** Which memory would you never sell? 🫙
 

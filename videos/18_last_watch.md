@@ -21,7 +21,7 @@ Rowan (knight, tells the story), Tom (giant, his brother), Wren (girl, 7).
 17. ROWAN: I turned around. The king. The cook. Wren. They were all just standing there, smiling.
 18. WREN: "Please don't go," she said. "You're the last one we have left."
 
-Title: Every night, 11 giants knock. Don't open the gate 🏰👁️ (voice: elevenlabs.io) #inthistown #animation #story
+Title: Every night, 11 giants knock. Don't open the gate 🏰👁️ #inthistown #animation #story
 Pinned comment: Would you take the giant's hand, or stay inside?
 
 To make it again without paying for voices (readings are kept in `animator/stories/watch/voice`):

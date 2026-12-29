@@ -8,11 +8,11 @@ About 37 seconds, made with `animator/stories/wrongnumber`. First-person block p
 - Parkour Storytime (21 subs): 14 videos, median 1,750 views, best 28,700
 - MB Reddit Story (628 subs, over 1,200 videos): last 50, median 1,300 views, 92 seconds
 
-**YouTube title:** I Texted The Wrong Number For 2 Years 😳 (voice: elevenlabs.io) #shorts #storytime #parkour
+**YouTube title:** I Texted The Wrong Number For 2 Years 😳 #shorts #storytime #parkour
 
 **Description:** Fictional story over my own block parkour animation.
 
-**TikTok:** I texted the wrong number for 2 years 😳 wait for the end (voice: elevenlabs.io) #storytime #textingstory #parkour #wholesome #fyp
+**TikTok:** I texted the wrong number for 2 years 😳 wait for the end #storytime #textingstory #parkour #wholesome #fyp
 
 **Pinned comment:** Which grandad is cheating more? 😂
 

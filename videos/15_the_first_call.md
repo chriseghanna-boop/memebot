@@ -2,9 +2,9 @@
 
 About 81 seconds, blocky 3D at dusk and at night. Made with `animator/stories/firstcall`. Voices Liam (Theo) and Will (his brother) from ElevenLabs. Our own story, characters and sounds, built like the mystery stories that do well: a rule, somebody missing, a secret, silly examples, then a twist that stops dead.
 
-**YouTube title:** In this town, your future self calls you when you turn 16 😳📞 (voice: elevenlabs.io) #inthistown #animation #story
+**YouTube title:** In this town, your future self calls you when you turn 16 😳📞 #inthistown #animation #story
 
-**TikTok:** In this town, your future self calls you the night you turn 16... 📞 watch dad's sleeve 👀 (voice: elevenlabs.io) #inthistown #animation #storytime #scary #fyp
+**TikTok:** In this town, your future self calls you the night you turn 16... 📞 watch dad's sleeve 👀 #inthistown #animation #storytime #scary #fyp
 
 **Pinned comment:** What would your call say? 📞 Part 2 if enough of you want it 👀
 
