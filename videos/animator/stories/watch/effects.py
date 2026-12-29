@@ -67,8 +67,7 @@ put(boom(2.2), .02, .8, .5); put(creak(3.2), .3, .07, .5); put(creak(2.0, 30), S
 for i, k in enumerate(KN): knock(k, .95+.08*i)
 put(clink(.5), Wd("rule", 6, .3), .05, .4); put(tock(), Wd("rule", 9, .1), .4, .4); put(creak(1.4, 44), Wd("rule", 9, -.1), .06, .4)
 for i in range(10):                                       # the knights go, one by one
-    k = Wd("twelve", 6, -.05) + (E("twelve", .1) - Wd("twelve", 6, -.05))*i/9.4
-    if k < Wd("twelve", 13, -.2): put(whoosh(.3), k-.1, .16, .4); put(bell(392*2**(-i/12), 1.2), k, .08, .6)
+    k = Wd("twelve", 6, -.05) + (Wd("twelve", 13, -.45) - Wd("twelve", 6, -.05))*i/9; put(whoosh(.3), k-.1, .16, .4); put(bell(392*2**(-i/12), 1.2), k, .08, .6)
 put(creak(2.6, 26), Wd("twelve", 13, -.3), .16, .7); put(boom(1.8), Wd("twelve", 13, -.1), .45, .6); [put(tock(), Wd("twelve", 13, .1)+.36*i, .22, .5) for i in range(5)]
 [put(dripp(260+120*rng.random()), S("safe", 0)+3.2+.17*i, .06, .3) for i in range(12)]           # soup bubbling
 [put(tock(), S("wren", -.1)+.39*i, .13, .3) for i in range(7)]
