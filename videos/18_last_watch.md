@@ -1,4 +1,4 @@
-# 18. The Last Watch (script; first shot made, waiting for a yes)
+# 18. The Last Watch (finished)
 
 Rowan (knight, tells the story), Tom (giant, his brother), Wren (girl, 7).
 
@@ -20,5 +20,19 @@ Rowan (knight, tells the story), Tom (giant, his brother), Wren (girl, 7).
 16. ROWAN: Behind me, the fire went out.
 17. ROWAN: I turned around. The king. The cook. Wren. They were all just standing there, smiling.
 18. WREN: "Please don't go," she said. "You're the last one we have left."
+
+Title: Every night, 11 giants knock. Don't open the gate 🏰👁️ (voice: elevenlabs.io) #inthistown #animation #story
+Pinned comment: Would you take the giant's hand, or stay inside?
+
+To make it again without paying for voices (readings are kept in `animator/stories/watch/voice`):
+
+```
+python elevenlabs.py watch OUT stories/watch/voice
+python stories/watch/voices.py OUT      # Tom deeper, Wren younger
+python sound.py watch OUT
+node make.js watch OUT
+```
+
+The wording above is the first draft; the final lines are in `animator/stories/watch/lines.json`.
 
 Hidden in the first shot: the biggest giant wears Tom's red scarf, and faint scratches are on the inside of the gate.

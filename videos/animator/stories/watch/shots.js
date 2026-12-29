@@ -30,7 +30,7 @@ const tint=(q,u)=>{q.m.color.set('#b9743a').lerp(new THREE.Color('#1c2018'),u);q
 const HOLD={aL:[1.15,.12,-.35],aR:[1.15,-.12,.35]},TOR=(k=0)=>[1.75+k,-.16],REST=[.12,.07];
 const DARK={fire:0,win:0,tl:0,cand:0,hero:0,up:40,key:2.2,keyIn:[-.4,.62,-.5],rimK:1.0};
 const A={
- hook(t,a,b){const k=UU(t,a,b+2),l=ease(t,0,6);const r=PUT('rowan',-1.0,-3.2,PI-.02,{aL:TOR(.1+.03*Math.sin(t*1.4)),aR:REST,head:[-.28-.1*l,-.1,0],lean:-.03},t);yard(t,{who:r,lean:l,up:250},{from:v3([.35,1.5,4.6],[.0,1.25,3.2],k),to:v3([.75,6.9,-14],[.9,7.7,-14],k),fov:64})},
+ hook(t,a,b){const k=UU(t,a,b+2),l=lerp(-.7,1.3,ease(t,-.25,2.3));const r=PUT('rowan',-1.0,-3.2,PI-.02,{aL:TOR(.1+.03*Math.sin(t*1.4)),aR:REST,head:[-.26-.12*l,-.1,0],lean:-.03-.07*l},t);yard(t,{who:r,lean:l,up:250},{from:v3([.35,1.5,4.6],[.0,1.25,3.2],k),to:v3([.75,6.9,-14],[.9,7.7,-14],k),fov:64})},
  eyes(t,a,b){const k=UU(t,a,b);yard(t,{lean:1.05,up:260,mist:0},{eye:v3([-3.4,-7,13.5],[-2.2,-5,11],E1(k)),off:[0,-.6],fov:56,ap:.03})},
  knock(t,a,b){const q=knocks(),st=q.filter(k=>k<=t).length,h=Math.exp(-Math.max(0,t-(q[st-1]??9e9))*4)*(st?1:0),z=-7.6+.5*st*0+.42*q.reduce((n,k)=>n+ease(t,k+.05,k+.4),0);const r=PUT('rowan',-.62,z,PI-.05,{aL:TOR(-.1+.3*h),aR:[.3+.5*h,.25],head:[-.12,.05,0],lean:-.05-.14*h,walk:z*5,stride:.35},t);yard(t,{who:r,lean:1,up:260},{from:v3([.75,1.25,-1.9],[.6,1.15,-2.4],UU(t,a,b)),to:[.1,4.2,-13.6],fov:62,shake:.5*h})},
  rowan(t,a,b){const k=UU(t,a,b);const r=PUT('rowan',-.05,-1.6,.12,{aL:[1.3,.45],aR:REST,face:t<Wd('rule',2)?'calm':'serious',head:[-.02,.04*Math.sin(t*2),0],talk:say('rule',t),look:[0,0]},t);yard(t,{who:r,lean:1,up:260,tor:4,hero:42},{from:v3([.45,1.2,1.9],[.35,1.25,1.5],k),to:v3([.25,4.9,-10],[.25,4.8,-10],k),fov:62,fill:1.5})},
