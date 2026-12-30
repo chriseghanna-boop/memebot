@@ -1,0 +1,2 @@
+// The Sword With No Blade. THREE. SMOOTH30. fx.js = effects, swords and the mountain that gets cut, town.js = the town, people.js = everyone, shots.js = the film. The lake, Bram and the giant come from ../oldknight, bodies and faces from ../thirteen/people.js, the look from ../../cine.js.
+document.write(['cine.js','stories/thirteen/people.js','stories/oldknight/world.js','stories/oldknight/people.js','stories/bigsword/fx.js','stories/bigsword/town.js','stories/bigsword/people.js','stories/bigsword/shots.js'].map(f=>'<script src="'+f+'"><\/script>').join(''));
