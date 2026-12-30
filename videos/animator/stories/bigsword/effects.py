@@ -7,6 +7,9 @@ S0, Q0, Q9 = E("b3", .28), E("sharp", .12), S("won", -.1); Q1 = S0+3.15; Y = lam
 BLOCK, OPEN, SHOVE, SWEEP, SMASH, FIST = X(.95, .62), X(3., .42), X(4., .22), X(5., .80), X(9.75, .26), X(11., .62)
 SNAP, LAKE, CUT, SKY = Wd("charge", 5, -.02), Wd("lake", 5, -.1), Q0+.75, Y(3.1, .70)
 D3, F3, A3 = 146.8, 174.6, 220.
+DUCK = .60; vox[:] = 0                                      # voices: every line equally loud, music further down while someone talks
+for l, v in zip(LINES, V):
+    q = np.sqrt((v[np.abs(v) > .03]**2).mean()); put(np.tanh(v*.30/q), S(l["id"]), .66, 0, vox)
 un = lambda x: x/(np.abs(x).max()+1e-9)
 # ---------- instruments ----------
 def brass(m, d, a=.05):                                   # a horn player
@@ -90,7 +93,7 @@ if MUSIC:
     while a+i*.21 < Wd("weird", 17, -.35): m = (50, 0, 57, 0, 53, 0, 56, 57, 50, 0, 60, 0, 58, 57, 53, 0)[i % 16]; m and put(pizz(m+12), a+i*.21, .22, .4); i % 4 == 0 and put(pizz((38, 45, 43, 45)[(i//4) % 4], .7), a+i*.21, .26, .3); i += 1
     x = T(1.); put(strings((61, 62, 63), .5, .4, .05), Wd("weird", 17, -.5), .10, .5)
     a = S("lake", -.5); drone(a, S("g1", 0), (36.7, 73.4, 77.8), .34); theme(a, 8, .30, .5, "box", True, chords=False); put(choir((50, 56, 62), LAKE-a+.1, 1.0, .05), a, .12, .7)
-    put(horn(36.7, 3.0), LAKE, .75, .7); put(horn(55, 2.6), LAKE+.6, .45, .7); put(choir((50, 53, 57, 62, 65), 2.6, .3, .8), LAKE+.05, .26, .7); put(brass(26, 2.6, .05), LAKE, .22, .5)
+    put(horn(36.7, 2.0), LAKE, .75, .7); put(horn(55, 1.4), LAKE+.5, .45, .7); put(choir((50, 53, 57, 62, 65), 2.6, .3, .8), LAKE+.05, .26, .7); put(brass(26, 2.6, .05), LAKE, .22, .5)
     war(E("g1", -.05), SNAP-.34, .55, .155, (38, 41), .6); put(choir((50, 57, 62), 1.6, .2, .3), S("charge", -.1), .12, .6)
     put(brass(37, 1.2, .02), SNAP, .30, .6); put(cluster(.7, (74, 75, 80), .5), SNAP+.02, .10, .7)
     a = S("look", -.35); drone(a, S("stood", -.4), (34.6, 36.7, 73.4), .36); put(cluster(1.8, (73, 74, 80), 1.2), Wd("look", 2, -.05), .07, .8); put(horn(34.6, 1.6), Wd("look", 2, -.05), .45, .7)
@@ -138,10 +141,10 @@ a, b = Wd("weird", 10, -.08), Wd("weird", 15, -.08); x = T(b-a); put(un(band(noi
 k = Wd("weird", 17, -.05); x = T(.55); put(un(band(noise(x), 500, 2500))*(x/.55)**2*.5, k-.6, .16, .2); x = T(.35); put(un(band(noise(x), 700, 7000))*np.exp(-x*12)+.6*un(band(tone(np.linspace(620, 380, len(x)), [1/(z+1)**.5 for z in range(10)]), 600, 2400))*np.exp(-x*9), k-.02, .42, .3); put(ting(3136, .8), k+.05, .07, .5)
 put(creak(1.1, 50), k+.5, .28, .4); put(air(.7, 120, 500), k+.95, .25, .3); crash(k+.55+1.02, .70)
 # the lake stands up
-put(rumble(LAKE-S("lake", -.3)+.3, ((0, 0), (1.2, .5), (LAKE-S("lake", -.3)+.3, 1))), S("lake", -.3), .55, .3); boom2(LAKE+.05, .85); d = S("g1", -.1)-LAKE; put(rumble(d+.8, ((0, 1), (d*.7, .7), (d+.8, 0)), 26, 120), LAKE, .7, .3)
+put(rumble(LAKE-S("lake", -.3)+.3, ((0, 0), (1.2, .5), (LAKE-S("lake", -.3)+.3, 1))), S("lake", -.3), .55, .3); boom2(LAKE+.05, .85); d = S("g1", -.1)-LAKE; put(rumble(d+.2, ((0, 1), (d*.7, .7), (d+.2, 0)), 26, 120), LAKE, .7, .3)
 for i in range(4): put(splash(1.6+.3*i), LAKE+.05+.28*i, .40-.05*i, .4)
-thunder(LAKE+.62, .7); thunder(E("lake", .45), .55); put(ting(196, 1.6), E("lake", .95), .10, .8)
-put(growl(E("g1")-S("g1")+.5, 44), S("g1", -.05), .16, .6); put(rumble(1.8, ((0, 1), (1.2, .7), (1.8, 0))), S("g1", -.05), .35, .3)
+thunder(LAKE+.62, .7); thunder(E("lake", .45), .32); put(ting(196, 1.6), E("lake", .95), .10, .8)
+put(growl(E("g1")-S("g1")+.5, 44), S("g1", -.05), .09, .6); put(rumble(1.8, ((0, 1), (1.2, .7), (1.8, 0))), S("g1", -.05), .22, .3)
 i = 0
 while S("charge", -.1)+i*.105 < SNAP-.1: step(S("charge", -.1)+i*.105+rng.uniform(-.02, .02), .15, 150); i % 3 == 0 and put(clink(.25), S("charge", -.1)+i*.105, .03, .3); i += 1
 put(air(.75, 90, 900), SNAP-.75, .55, .3); boom2(SNAP, .95); put(clang(2.2, 260), SNAP, .42, .6); [put(clink(.7), SNAP+.12+rng.exponential(.35), .14*rng.random(), .5) for _ in range(22)]; crash(SNAP+.5, .35, 0, 1)

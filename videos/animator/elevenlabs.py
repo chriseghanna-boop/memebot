@@ -1,7 +1,8 @@
 """python elevenlabs.py STORY OUTDIR [FOLDER] : read the story with an ElevenLabs voice -> OUTDIR/voice_ID.wav + words_ID.json. Then run sound.py as usual.
 The key is added by the network proxy, never written here. FOLDER reuses readings already made there (only missing speakers are read), so it costs no credits.
+"model": "eleven_flash_v2_5" on every line of a speaker = half the credits, but tones are ignored.
 In lines.json: "tone" = how to say it, e.g. "[whispers]"; "read" = spoken text when it differs from the caption (same number of words)."""
-import base64, json, os, subprocess, sys, urllib.request
+import base64, json, os, subprocess, sys, urllib.error, urllib.request
 from pathlib import Path
 import numpy as np, soundfile as sf
 HERE, OUT = Path(__file__).parent, Path(sys.argv[2]); LINES = json.loads((HERE / "stories" / sys.argv[1] / "lines.json").read_text()); GEORGE = os.environ.get("VOICE", "JBFqnCBsd6RMkjVDRZzb")   # VOICE=<id> picks another speaker
@@ -10,11 +11,12 @@ for l in LINES: GROUPS.setdefault(l.get("voice", GEORGE), []).append(l)       # 
 def read(num, who, LINES):
     tag = f"_{num}" if num else ""; text, spans = "", []
     for l in LINES:
-        text += (l["tone"] + " " if "tone" in l else ""); i = len(text); text += l.get("read", l["text"]); spans.append((l, i, len(text))); text += "\n\n"
+        text += (l["tone"] + " " if "tone" in l and "model" not in l else ""); i = len(text); text += l.get("read", l["text"]); spans.append((l, i, len(text))); text += "\n\n"
     if len(sys.argv) > 3 and (Path(sys.argv[3]) / f"al{tag}.json").exists(): src = Path(sys.argv[3]); al = json.loads((src / f"al{tag}.json").read_text())[0]
     else:
-        body = {"text": text, "model_id": "eleven_v3", "voice_settings": {"stability": .5, "similarity_boost": .8}}
-        r = json.load(urllib.request.urlopen(urllib.request.Request(f"https://api.elevenlabs.io/v1/text-to-speech/{who}/with-timestamps?output_format=mp3_44100_128", json.dumps(body).encode(), {"Content-Type": "application/json"}), timeout=120))
+        body = {"text": text, "model_id": LINES[0].get("model", "eleven_v3"), "voice_settings": {"stability": .35 if "model" in LINES[0] else .5, "similarity_boost": .8}}
+        try: r = json.load(urllib.request.urlopen(urllib.request.Request(f"https://api.elevenlabs.io/v1/text-to-speech/{who}/with-timestamps?output_format=mp3_44100_128", json.dumps(body).encode(), {"Content-Type": "application/json"}), timeout=120))
+        except urllib.error.HTTPError as e: sys.exit(f"ElevenLabs said no ({e.code}): {e.read()[:400].decode()}")
         src, al = OUT, r["alignment"]; (OUT / f"full{tag}.mp3").write_bytes(base64.b64decode(r["audio_base64"])); (OUT / f"al{tag}.json").write_text(json.dumps([al]))
     assert "".join(al["characters"]).lower() == text.lower(), "the reading does not match lines.json"
     subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", src / f"full{tag}.mp3", "-ac", "1", "-ar", "44100", OUT / f"full{tag}.wav"], check=True)

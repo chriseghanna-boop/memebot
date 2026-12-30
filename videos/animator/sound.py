@@ -69,5 +69,5 @@ fx += (tone(np.full(N, 48.), [1, .5, .3, .2]) + tone(np.full(N, 50.9), [.8, .4, 
 if globals().get("crickets", 1): fx += band(noise(t), 4200, 5200) * (.5 + .5 * np.sign(np.sin(2 * np.pi * 17 * t))) * (np.sin(2 * np.pi * .8 * t) > -.2) * .03 * bed
 i = T(2.2); ir = noise(i) * np.exp(-i * 3); ir /= np.sqrt((ir ** 2).sum()); room = band(fftconvolve(wet, ir)[:N], 150, 5000) * .4
 talk = np.minimum(sosfilt(butter(1, 5, fs=SR, output="sos"), np.abs(vox)) * 9, 1)   # turn effects down while someone speaks
-mix = np.tanh(((fx + room) * (1 - .45 * talk) + vox) * 1.25); sf.write(OUT / "mix.wav", mix / np.abs(mix).max() * .93, SR)
+mix = np.tanh(((fx + room) * (1 - globals().get("DUCK", .45) * talk) + vox) * 1.25); sf.write(OUT / "mix.wav", mix / np.abs(mix).max() * .93, SR)
 print(f"{END} seconds"); print({k: round(s, 1) for k, (s, e) in L.items()})
