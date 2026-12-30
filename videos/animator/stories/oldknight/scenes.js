@@ -1,0 +1,2 @@
+// Never wake Old Bram. THREE. SMOOTH30. A sleepy old knight by a campfire at sunset. world.js = the lake, the fire and the effects, people.js = Bram and the giant, shots.js = the film. Look comes from ../../cine.js.
+document.write(['cine.js','stories/thirteen/people.js','stories/oldknight/world.js','stories/oldknight/people.js','stories/oldknight/shots.js'].map(f=>'<script src="'+f+'"><\/script>').join(''));
