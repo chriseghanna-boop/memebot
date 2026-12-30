@@ -27,7 +27,7 @@ for n, (l, v) in enumerate(zip(LINES, V)):
     f = OUT / f"words_{l['id']}.json"                              # exact word times, when the voice came with them
     if f.exists(): edge = np.array(json.loads(f.read_text())) + s
     words += [{"w": w, "s": round(edge[i], 3), "e": round(edge[i + 1], 3), "line": n} for i, w in enumerate(ws)]
-END = round(t0 + 1.3, 2)
+END = round(t0 + VO.get("tail", 1.3), 2)
 (OUT / "timing.json").write_text(json.dumps({"end": END, "words": words, "lines": [{"id": k, "s": round(s, 3), "e": round(e, 3)} for k, (s, e) in L.items()]}))
 rng = np.random.default_rng(7); N = int(SR * END); fx, wet, vox = np.zeros(N), np.zeros(N), np.zeros(N)
 def band(x, lo, hi): return sosfilt(butter(2, [lo, hi], "band", fs=SR, output="sos"), x)

@@ -1,0 +1,2 @@
+// The Giant Who Always Misses. THREE. SMOOTH30. look.js = skies, sea, light; rock.js = carving tools; titan.js = the giant; city.js = harbour city; people.js = everyone; props.js; shots.js = the film.
+document.write(['cine.js','stories/thirteen/people.js','stories/giant/look.js','stories/giant/rock.js','stories/giant/titan.js','stories/giant/city.js','stories/giant/fx.js','stories/giant/props.js','stories/giant/people.js','stories/giant/sets.js','stories/giant/shots.js'].map(f=>'<script src="'+f+'"><\/script>').join(''));
