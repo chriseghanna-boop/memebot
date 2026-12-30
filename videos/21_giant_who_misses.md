@@ -1,33 +1,31 @@
 # 21. The Giant Who Always Misses (script, waiting for a yes)
 
-About 2 minutes 30. A walled harbour city 3,000 years ago: bronze soldiers, warships with purple sails, golden sunsets.
+About 2 minutes 20. A walled harbour city 3,000 years ago: bronze soldiers, warships with purple sails, golden sunsets.
 Zeno (10, tells the story), Grandma (96, soldier, helmet far too big, walking stick), the giant (sea rock, never speaks), the king, a soldier, the uncle.
 
-## The rule (0:00)
+## The giant and the rule (0:00)
 *We fly out of a huge glowing eye. A giant made of sea rock leans over the city wall, roaring, its open hand reaching down into the streets.*
-1. ZENO: In this town, when someone who loves you dies, you get their strength.
-   *A tiny soldier stops the giant's finger with one hand, and lifts up her helmet. She's an old lady.*
-2. ZENO: The strongest person here is my grandma. She's ninety-six. She's been to a lot of funerals.
-3. ZENO: My uncle's goldfish died, and suddenly he could open any jar.
-4. UNCLE: *(opening a jar, sobbing)* He loved me!
-5. ZENO: So when you get strong here, nobody says well done. They say, "I'm sorry."
-   *A man sneezes and his front door flies off. The whole street takes off its hats.*
+1. ZENO: In this town, a giant attacks every year, on my birthday. And it always misses.
+   *A rock as big as a house slams into an empty square. A chicken walks away from it.*
+2. ZENO: Nine years. Nine rocks.
+   *They're all over the city. Somebody's washing hangs between two of them.*
+3. ZENO: But that's not the strange part. Here, when someone who loves you dies, you get their strength.
+4. ZENO: So the strongest person in town is my grandma. She's ninety-six. She's been to a lot of funerals.
+   *A tiny soldier pushes the giant's hand back over the wall and lifts up her helmet. She's an old lady.*
+5. ZENO: My uncle's goldfish died, and suddenly he could open any jar.
+6. UNCLE: *(opening a jar, sobbing)* He loved me!
 
-## Zeno (0:25)
-6. ZENO: I'm Zeno. I'm the weakest kid in town. I lost an arm wrestle to a baby.
-7. GRANDMA: Good. Weak is lucky.
-8. ZENO: Grandma found me on the beach, in a basket. Nobody knows who left me there. But I'm still weak. So whoever it was, they're still alive.
+## Zeno (0:22)
+7. ZENO: I'm Zeno, and I'm the weakest kid here. I lost an arm wrestle to a baby.
+8. GRANDMA: Good. Weak is lucky.
+9. ZENO: Somebody left me on the beach when I was a baby. Nobody knows who. But I'm still weak. So whoever it was, they're still alive.
    *He can't lift a bucket of water. He smiles.*
-9. ZENO: Every birthday, I have the same wish ready. "Come back." But I've never got to blow out my candles.
-   *He breathes in. BOOM. The cake hits the ceiling.*
-10. ZENO: Because every birthday, the giant comes.
-    *Its eye fills the window. Grandma sighs and puts on her helmet.*
+10. ZENO: Every birthday, I have the same wish ready. "Come back." But I never get to blow out my candles.
+    *He breathes in. BOOM. The cake hits the ceiling. The giant's eye fills the window. Grandma sighs and puts on her helmet.*
 11. GRANDMA: Happy birthday, love.
-12. ZENO: It throws one enormous rock at us, then it goes home. Nine years. Nine rocks. It always misses.
-    *Rocks as big as houses all over the city. Somebody's washing hangs between two of them.*
 
-## The battle (0:55), almost no words
-13. ZENO: But this year, the king built the biggest crossbow in the world.
+## The battle (0:45), almost no words
+12. ZENO: But this year, the king built the biggest crossbow in the world.
 - The sea drains out of the harbour and the ships drop onto the sand. Then the giant stands up, waterfalls pouring off its shoulders.
 - The harbour chain pulls tight across its legs, stretches, and snaps. It whips across the harbour and cuts a mast in half.
 - A hundred warships ram it. It pushes them back with one hand. The other hand stays shut.
@@ -36,45 +34,45 @@ Zeno (10, tells the story), Grandma (96, soldier, helmet far too big, walking st
 - Grandma catches it. Her arms shake. Everyone gets out. Then her knees go, and it buries her.
 - Zeno runs to the rubble. He can't move a single stone.
 - He picks up her stick, climbs the wall, and stands in front of a face as big as a castle.
-14. ZENO: I hate you!
+13. ZENO: I hate you!
     *He hits its finger. Tok. Everything stops. It leans in close, and just looks at him.*
-15. KING: It's stopped! Fire!
-16. SOLDIER: But the boy's up there!
-17. KING: Fire!
+14. KING: It's stopped! Fire!
+15. SOLDIER: But the boy's up there!
+16. KING: Fire!
     *Ten thousand arrows and the giant bolt. The giant looks at them. It looks at Zeno. Its hand comes down on top of him. Dark. THUD. THUD. THUD.*
 
-## The twist (1:30)
+## The twist (1:20)
 *A line of light. The giant falls, slow as a mountain.*
-18. ZENO: The giant was dead. Everyone was cheering.
-19. ZENO: And then, I felt strong.
+17. ZENO: The giant was dead. Everyone was cheering.
+18. ZENO: And then, I felt strong.
     *All the sound stops. The stone cracks under his feet. The soldier next to him takes off his helmet.*
-20. SOLDIER: I'm sorry, kid.
-21. ZENO: No. No, no, no. Grandma!
+19. SOLDIER: I'm sorry, kid.
+20. ZENO: No. No, no, no. Grandma!
     *Every soldier he runs past lowers his head. He lifts the whole tower with one hand.*
-22. GRANDMA: I'm fine. Stop shouting.
+21. GRANDMA: I'm fine. Stop shouting.
     *He laughs. Then she sees what he's holding above his head.*
-23. GRANDMA: Zeno. Who did you lose?
-24. ZENO: Nobody. You're the only one who loves me.
+22. GRANDMA: Zeno. Who did you lose?
+23. ZENO: Nobody. You're the only one who loves me.
     *They both turn round, slowly. The back of the giant's hand is full of arrows. Every one was meant for him.*
-25. ZENO: He loved me.
+24. ZENO: He loved me.
 
-## The truth (1:55)
+## The truth (1:45)
 *The king climbs on the giant's chest with a flag.*
-26. KING: Cut off its head!
-27. ZENO: Get off him.
+25. KING: Cut off its head!
+26. ZENO: Get off him.
     *He puts his foot down, once. The whole harbour jumps, and the king lands in the sea.*
     *He turns over the first rock with one hand. It's a horse. The next is a ship. Then a duck on wheels.*
-28. ZENO: Nine rocks. Nine birthdays. He never missed one.
+27. ZENO: Nine rocks. Nine birthdays. He never missed one.
     *The last rock is a giant, holding a baby in its hands.*
-29. ZENO: He could have saved himself. But he had one hand over me, and this in the other.
+28. ZENO: He could have saved himself. But he had one hand over me, and this in the other.
     *He opens the shut hand, finger by finger. A wonky cake made of sand and shells. Ten candles. One is still burning.*
-30. ZENO: *(whispers)* Come back.
+29. ZENO: *(whispers)* Come back.
     *He blows it out. Nothing happens.*
 
-## The ending (2:15)
+## The ending (2:05)
 *Sunset. A tiny boy walks out into the golden shallow sea with a giant the size of a mountain on his back. Behind him, the whole army kneels.*
-31. ZENO: He carried me here when I was a baby. So I carried him home.
-32. ZENO: And halfway there, I felt weak.
+30. ZENO: He carried me here when I was a baby. So I carried him home.
+31. ZENO: And halfway there, I felt weak.
     *His knees shake. The giant comes down on top of him. Dark.*
     *A line of light. Two huge hands open. He's sitting in the middle, just like the carving. A giant eye is looking at him.*
     *He arm-wrestles its thumb. He loses. He can't stop laughing.*
@@ -105,3 +103,4 @@ Pinned comment: Listen to the roar again 👀
 - "My grandma is the strongest" has been done many times, mostly by tiny channels, so it stays out of the title and the giant comes first.
 - Searches found no video with this rule and this ending.
 - The channel's own best are giants: 12 statues 1,528 views, 11 giants 1,137 in its first eight hours.
+- Checked against five viral ones: their main problem is clear after 9 to 37 words. The first draft took 128 words (about 40 seconds) to mention the giant, so it now opens with him.
