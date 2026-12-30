@@ -1,10 +1,10 @@
 // The giant. Sea rock, a reef growing on his head and shoulders, a beard of kelp, eyes that look at things.
 // Built about 11 units tall, hips at 0, facing +z; drawn TS times bigger. His right hand (x<0) does everything, his left hand (x>0) stays shut.
-const TS=10,LIFE={value:1},FLOW={value:0},WETK={value:0},EYK={value:1},PUP={value:1},HURT={value:0};
+const TS=10,LIFE={value:1},FLOW={value:0},WETK={value:0},EYK={value:1},PUP={value:1},HURT={value:0},LIEK={value:0};
 const RFH=`uniform float uLife,uFlow,uWet;
 vec2 brn(vec3 p){vec3 i=floor(p),f=fract(p);float a=9.,id=0.;for(int x=-1;x<2;x++)for(int y=-1;y<2;y++)for(int z=-1;z<2;z++){vec3 g=vec3(float(x),float(y),float(z));vec3 c=i+g;float h=h31(c);vec3 o=vec3(h,h31(c+17.),h31(c+31.))*.7+.15;float d=length(g+o-f)/(.55+.45*h);if(d<a){a=d;id=h;}}return vec2(a,id);}
 vec3 lifeC(vec3 c){float l=dot(c,vec3(.3,.6,.1));return mix(vec3(l)*vec3(.92,.95,1.02)*.9+.02,c,uLife);}`;
-const TU={uLife:LIFE,uFlow:FLOW,uWet:WETK};
+const TU={uLife:LIFE,uFlow:FLOW,uWet:WETK,uLie:LIEK};
 const RKX=`float fi=fbm(oP*6.5),mi=fbm(oP*21.),hi=vn(oP*70.);vec3 cav=vColor.rgb;
 float ru=1.-abs(vn(oP*3.1+fi*.6)*2.-1.);vec3 rk=mix(vec3(.060,.080,.125),vec3(.31,.33,.39),clamp(n*.70+fi*.60-.16+.18*ru*ru,0.,1.));float st=vn(vec3(oP.x*.8,oP.y*7.5+fbm(oP*1.2)*4.,oP.z*.8));rk*=.62+.66*st;rk=mix(rk,rk*vec3(1.34,1.02,.76),smoothstep(.45,.7,vn(oP*.9+4.)));rk*=.80+.42*mi;
 float pk=smoothstep(.56,.66,fbm(oP*1.7+11.)+(mi-.5)*.16);rk=mix(rk,mix(vec3(.30,.08,.17),vec3(.62,.27,.34),mi),pk*.62);
@@ -18,7 +18,7 @@ diffuseColor.rgb=lifeC(rk)*cav*vec3(.80,.86,1.0);`;
 const rockM=(o={})=>surf(new THREE.MeshStandardMaterial({color:'#fff',roughness:.86,vertexColors:true,...(o.q||{})}),{local:1,s:o.s||1.25,sc:TS,a:0,b:o.b??.075,rim:o.rim??.42,x:RKX,fh:RFH,u:TU});
 const ROCK=rockM();
 const reefM=surf(new THREE.MeshStandardMaterial({color:'#fff',roughness:.62,vertexColors:true}),{local:1,s:9,sc:TS,a:.22,b:.02,rim:1.25,fh:RFH,u:TU,x:'vec2 pb=brn(oP*34.);diffuseColor.rgb*=.80+.42*smoothstep(.5,.15,pb.x);gH=smoothstep(.5,.1,pb.x)*.5;diffuseColor.rgb=lifeC(diffuseColor.rgb);',vx:'float sw_=uv.y;transformed.x+=sin(uT*1.6+position.y*4.+position.z*3.)*.05*sw_;transformed.z+=cos(uT*1.3+position.x*4.)*.04*sw_;'});
-const kelpM=surf(new THREE.MeshStandardMaterial({color:'#fff',roughness:.42,vertexColors:true,side:THREE.DoubleSide}),{local:1,s:5,sc:TS,a:.35,b:.03,rim:1.4,fh:RFH,u:TU,x:'float vk=vn(vec3(oP.x*16.,oP.y*2.6,oP.z*16.));diffuseColor.rgb*=.70+.55*vk;gH=vk*.5;gR+=.2*(vk-.5);diffuseColor.rgb=lifeC(diffuseColor.rgb);if(uFlow>0.){float f1=vn(vec3(wP.x*1.3,wP.y*.09+uT*2.8,wP.z*1.3));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.9,.95),smoothstep(.62,.78,f1)*.6*min(uFlow,1.));}',vx:'float sw_=uv.y*uv.y;transformed.x+=(sin(uT*1.15+position.x*3.+position.y*1.6)*.085+sin(uT*2.3+position.z*5.+position.y*2.)*.03)*sw_;transformed.z+=sin(uT*.95+position.x*2.4+position.y*1.3)*.07*sw_;'});
+const kelpM=surf(new THREE.MeshStandardMaterial({color:'#fff',roughness:.42,vertexColors:true,side:THREE.DoubleSide}),{local:1,s:5,sc:TS,a:.35,b:.03,rim:1.4,fh:RFH,u:TU,x:'float vk=vn(vec3(oP.x*16.,oP.y*2.6,oP.z*16.));diffuseColor.rgb*=.70+.55*vk;gH=vk*.5;gR+=.2*(vk-.5);diffuseColor.rgb=lifeC(diffuseColor.rgb)*mix(.20,1.,uLife);if(uFlow>0.){float f1=vn(vec3(wP.x*1.3,wP.y*.09+uT*2.8,wP.z*1.3));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.9,.95),smoothstep(.62,.78,f1)*.6*min(uFlow,1.));}',vx:'float sw_=uv.y*uv.y;transformed.x+=(sin(uT*1.15+position.x*3.+position.y*1.6)*.085+sin(uT*2.3+position.z*5.+position.y*2.)*.03)*sw_;transformed.z+=sin(uT*.95+position.x*2.4+position.y*1.3)*.07*sw_;if(uLie>0.){vec3 dn_=normalize(inverse(mat3(modelMatrix))*vec3(0.,-1.,0.));transformed+=dn_*uLie*pow(uv.y,1.3)*1.7;}',vh:'\nuniform float uLie;'});
 // ---------- shapes ----------
 const plates=(x,y,z,k,a)=>-a*(cell(x*k+3.3,y*k+1.7,z*k+7.1)-.6),grain=(x,y,z)=>-(f3(x*3.1,y*3.1,z*3.1)-.45)*.085-(f3(x*8+3,y*8,z*8,2)-.38)*.030;
 const headF=(x,y,z,q)=>{const X=Math.abs(x);let d=dEl(x,y-.22,z+.02,.98,.98,.92);d=smin(d,dEl(x,y+.18,z-.40,.70,.46,.54),.30);d=smin(d,Math.hypot(X-.50,y+.10,z-.60)-.29,.22);
@@ -91,7 +91,7 @@ const TI=(()=>{const r=grp(null);r.scale.setScalar(TS);const to=r.to=grp(r),hd=r
   const ta=grp(m,.46,.26,.12);ta.scale.set(.76,.66,.76);mesh(gs,ROCK,0,0,0,ta);const tb=grp(ta,0,.92,0);mesh(gt,ROCK,0,0,0,tb);tb.scale.setScalar(1.05);return{U:U2,F:F2,H:H2,m,fs,th:[ta,tb],s}});
  const gth=carve(limbF(2.1,.82,.66,31),[-1.3,-3.0,-1.3],[1.3,1.2,1.3],.075),gsh=carve(limbF(2.0,.68,.60,17),[-1.1,-2.8,-1.1],[1.1,1.0,1.1],.070),gft=carve(footF,[-1.1,-1.1,-1.1],[1.1,1.1,2.1],.060);
  r.leg=[-1,1].map(s=>{const a=grp(r,s*.80,-.45,0);mesh(gth,ROCK,0,0,0,a);const b=grp(a,0,-2.1,0);mesh(gsh,ROCK,0,0,0,b);const c=grp(b,0,-2.05,0);mesh(gft,ROCK,0,0,0,c);return[a,b,c]});
- r.traverse(o=>{o.frustumCulled=true});r.visible=false;return r})();
+ r.traverse(o=>{o.frustumCulled=true});r.visible=false;r.bk=[];r.traverse(o=>{if(o.material!==kelpM)return;let p=o.parent,f=0;while(p&&p!==r){if(p===hc)f=1;p=p.parent}if(!f)r.bk.push(o)});return r})();
 // curl: 0 open … 1 fist. c = [index-most…little] or one number; th = thumb 0 out … 1 across; sp = spread
 function fingers(A,c,th=0,sp=0){A.fs.forEach((f,i)=>{const k=Array.isArray(c)?c[i]:c;f[0].rotation.set(k*1.45,0,(i-1.5)*-.10*(1+sp*1.6)*(1-k));f[1].rotation.x=k*1.70+.04;f[2].rotation.x=k*1.15+.03});A.th[0].rotation.set(lerp(.15,.95,th),lerp(0,-.35,th),lerp(-.95-.25*sp,.35,th));A.th[1].rotation.set(lerp(.05,.45,th),0,lerp(.10,.75,th))}
 const _b=new THREE.Matrix4();const basis=(o,X,Y,Z)=>o.quaternion.setFromRotationMatrix(_b.makeBasis(X,Y,Z));
@@ -101,7 +101,7 @@ function reach(q,A,h){const s=A.s,sh=q.to.localToWorld(v(s*1.95,3.05,0)),S=q.wor
  const iq=q.getWorldQuaternion(new THREE.Quaternion()).invert();const Y=v(...(h.dir||[0,1,0])).applyQuaternion(iq).normalize(),Z=v(...(h.palm||[0,0,1])).applyQuaternion(iq);Z.addScaledVector(Y,-Z.dot(Y)).normalize();const X=Y.clone().cross(Z);basis(A.H,X,Y,Z);A.H.position.copy(W);A.H.scale.setScalar(h.s||1);fingers(A,h.curl??.15,h.th??0,h.sp??0)}
 // T: x,y,z (hips, world), ry, rx, rz, lean, turn, side; head [nod,turn,tilt]; jaw 0-1; lid 0 wide … 1 shut; ang -1 sad … 1 angry; look [x,y,z] world; eye glow; pup; life; flow; wet; R/L = hands
 function titan(sc,t,T){const q=TI;if(q.parent!==sc)sc.add(q);q.visible=true;q.position.set(T.x||0,T.y||0,T.z||0);q.rotation.set(T.rx||0,T.ry||0,T.rz||0,'YXZ');q.scale.setScalar(T.s||TS);const br=Math.sin(t*1.1)*.012*(T.br??1);q.to.rotation.set((T.lean||0)+br,T.turn||0,T.side||0);const h=T.head||[0,0,0];q.hd.rotation.set(h[0]-br*.6,h[1]||0,h[2]||0,'YXZ');q.jaw.rotation.x=(T.jaw||0)*.74;q.jaw.position.y=-.18-.14*(T.jaw||0);
- LIFE.value=T.life??1;FLOW.value=T.flow||0;WETK.value=T.wet??.25;EYK.value=T.eye??1;PUP.value=T.pup??1;q.updateMatrixWorld(true);const bl=T.noblink||((t*.31)%1)>.045?0:1;const ld=Math.max(T.lid??.12,bl),an=T.ang??0;
+ LIFE.value=T.life??1;LIEK.value=T.lie||0;q.bk.forEach(o=>o.visible=!T.lie&&!T.bare);q.brd.visible=!T.nobrd;FLOW.value=T.flow||0;WETK.value=T.wet??.25;EYK.value=T.eye??1;PUP.value=T.pup??1;q.updateMatrixWorld(true);const bl=T.noblink||((t*.31)%1)>.045?0:1;const ld=Math.max(T.lid??.12,bl),an=T.ang??0;
  q.ey.forEach(e=>{if(T.look){const p=e.g.worldToLocal(v(...T.look)).normalize();const y=clamp(Math.atan2(p.x,Math.max(p.z,.05)),-.62,.62),x=clamp(-Math.asin(clamp(p.y,-1,1)),-.5,.55);e.e.rotation.set(x,y,0,'YXZ')}else e.e.rotation.set(0,0,0);e.up.rotation.set(lerp(-.88,.36,ld),0,-e.s*an*.30*(1-ld));e.lo.rotation.set(lerp(.86,.36,Math.min(1,ld*1.0)),0,e.s*Math.max(0,an)*.10)});
  q.br.forEach((b,i)=>{const s=i?1:-1;b.rotation.z=s*(an*.34);b.position.y=.44-.075*Math.max(0,an)+.07*Math.max(0,-an)-.05*ld+(T.brow||0)*.10;b.position.x=s*(.40-.03*Math.max(0,an))});
  const lg=T.legs||[[0,0,0],[0,0,0]];q.leg.forEach((l,i)=>{l[0].rotation.set(-lg[i][0],0,(i?1:-1)*(lg[i][2]||.04));l[1].rotation.x=lg[i][1];l[2].rotation.x=lg[i][0]-lg[i][1]});
