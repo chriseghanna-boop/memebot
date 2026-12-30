@@ -128,6 +128,11 @@ put(ting(2637, 1.2), Wd("baby", 5, .02), .07, .5); put(giggle(.7, 620), E("baby"
 snore(Wd("bram", 8, .1), .8, .10); snore(Wd("bram", 13), .8, .10)
 for i in range(3): x = T(.22); put(band(noise(x), 900, 5000)*np.sin(np.pi*x/.22), S("b1", -.05)+.42*i, .05, .2)   # wrapping cloth
 # strange things
+for i in range(7): put(tock(), Wd("bram", 12, -.05)+.27*i, .16, .4); put(ting(1568, .5), Wd("bram", 12, -.05)+.27*i, .02, .4)      # days and nights go by
+for i in range(5): put(tock(), Wd("now", 11, -.05)+.27*i, .16, .4)
+a, b = S("weird", -.1), Wd("weird", 5, -.08)
+for i in range(11): k = a+(b-a)*(i*.40-.15)/4.5; put(shing(.16), k, .07, .3); put(tock(), k+.55, .20, .3); put(tek(), k+.62, .10, .3)   # the fence falls down behind him
+[step(a+.35*i, .10, 190) for i in range(int((b-a)/.35))]
 x = T(.4); [put(shing(.18), Wd("weird", 9, -.04)+.035*i, .10, .2) for i in range(5)]; put(un(band(noise(x), 300, 1800))*np.exp(-x*12), Wd("weird", 9, .02), .16, .2)
 a, b = Wd("weird", 10, -.08), Wd("weird", 15, -.08); x = T(b-a); put(un(band(noise(x), 800, 9000))*env(x, b-a, .08, .08), a, .17); put(un(band(noise(x), 200, 700))*env(x, b-a, .08, .08), a, .07)
 k = Wd("weird", 17, -.05); x = T(.55); put(un(band(noise(x), 500, 2500))*(x/.55)**2*.5, k-.6, .16, .2); x = T(.35); put(un(band(noise(x), 700, 7000))*np.exp(-x*12)+.6*un(band(tone(np.linspace(620, 380, len(x)), [1/(z+1)**.5 for z in range(10)]), 600, 2400))*np.exp(-x*9), k-.02, .42, .3); put(ting(3136, .8), k+.05, .07, .5)
