@@ -1,0 +1,22 @@
+[
+ {"id": "hook", "gap": 0.05, "text": "Every night, eleven giants come to our castle.", "tone": "[low, haunted]"},
+ {"id": "knock", "gap": 0.18, "text": "They never attack. They just knock."},
+ {"id": "rule", "gap": 2.0, "text": "I'm Rowan. I guard the gate, and I have one rule. Never open it."},
+ {"id": "pls", "gap": 0.7, "text": "Please...", "tone": "[slow, pleading]", "voice": "nPczCjzI2devNBz1zQrb"},
+ {"id": "twelve", "gap": 0.7, "text": "There used to be twelve knights. One by one, they opened the gate, and we never saw them again."},
+ {"id": "tom", "gap": 0.3, "text": "The last one was my brother, Tom.", "tone": "[sad]"},
+ {"id": "safe", "gap": 0.55, "text": "But inside, we're safe. The fire never goes out. The soup never runs out.", "tone": "[warm]"},
+ {"id": "wren", "gap": 0.25, "text": "And every night, little Wren brings me bread."},
+ {"id": "w1", "gap": 0.45, "text": "Are they monsters?", "tone": "[curious little girl]", "voice": "cgSgspJ2msm6clMCkdW9"},
+ {"id": "yes", "gap": 0.25, "text": "Yes."},
+ {"id": "w2", "gap": 0.4, "text": "Then why do they say please?", "tone": "[innocent]", "voice": "cgSgspJ2msm6clMCkdW9"},
+ {"id": "seven", "gap": 1.0, "text": "She's seven. She's been seven for as long as I can remember.", "tone": "[uneasy]"},
+ {"id": "scarf", "gap": 0.7, "text": "Then last night, the biggest one looked over the wall. It was wearing my brother's scarf.", "tone": "[whispers]"},
+ {"id": "t1", "gap": 0.7, "text": "Rowan. Look at the scratches.", "tone": "[urgent whisper]", "voice": "nPczCjzI2devNBz1zQrb"},
+ {"id": "gate", "gap": 0.6, "text": "The gate was covered in them. But they weren't on the outside. They were on the inside."},
+ {"id": "eleven", "gap": 0.6, "text": "Eleven knights. Eleven giants. They weren't trying to get in. They were trying to get me out.", "tone": "[realising]"},
+ {"id": "t2", "gap": 0.7, "text": "Rowan... who's been feeding you?", "tone": "[afraid]", "voice": "nPczCjzI2devNBz1zQrb"},
+ {"id": "out", "gap": 1.75, "text": "Behind me, the fire went out.", "tone": "[whispers]"},
+ {"id": "turn", "gap": 0.5, "text": "I turned around. The king. The cook. Wren. All of them, just standing there. Smiling."},
+ {"id": "w3", "gap": 1.75, "text": "Please don't go. You're the last one we have left.", "tone": "[sweet, soft]", "voice": "cgSgspJ2msm6clMCkdW9"}
+]
