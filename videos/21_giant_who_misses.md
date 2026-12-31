@@ -1,6 +1,6 @@
-# 21. The Giant Who Always Misses (made, 2:45, stand-in voice)
+# 21. The Giant Who Always Misses (made, 2:58, real voices)
 
-2 minutes 45. A walled harbour city 3,000 years ago: bronze soldiers, warships with purple sails, golden sunsets.
+2 minutes 58. A walled harbour city 3,000 years ago: bronze soldiers, warships with purple sails, golden sunsets.
 Zeno (10, tells the story), Grandma (96, soldier, helmet far too big, walking stick), the giant (sea rock, never speaks), the king, a soldier, the uncle.
 
 ## The giant and the rule (0:00)

@@ -1,7 +1,7 @@
 """The Giant Who Always Misses. Runs inside sound.py. Every sound is made here. Zeno's tune is my own, built on the beat of a birthday song;
 the giant's roar is that birthday song (an old tune anyone may use), slow and deep. MUSIC=0 leaves the tunes out."""
 exec((STORY.parent / "bigsword" / "effects.py").read_text().split("# when things happen")[0])
-DUCK = .60; vox[:] = 0                                      # voices: every line equally loud, music further down while someone talks
+DUCK = .75; vox[:] = 0                                      # voices: every line equally loud, music further down while someone talks
 for l, v in zip(LINES, V):
     q = np.sqrt((v[np.abs(v) > .03]**2).mean()); put(np.tanh(v*.30/q), S(l["id"]), .66, 0, vox)
 un = lambda x: x/(np.abs(x).max()+1e-9)
