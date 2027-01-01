@@ -1,0 +1,2 @@
+// The Broken Axe: a short movement test. THREE. SMOOTH30. lens.js = camera with real motion blur; rig.js = bendy people with springs and cloth; world.js = fjord; fx.js; shots.js = the film.
+document.write(['cine.js','stories/giant/look.js','stories/axe/lens.js','stories/axe/rig.js','stories/axe/world.js','stories/axe/fx.js','stories/axe/shots.js'].map(f=>'<script src="'+f+'"><\/script>').join(''));
