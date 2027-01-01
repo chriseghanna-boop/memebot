@@ -1,0 +1,35 @@
+// Shared by every shot: poses, walking, light, cameras, rank pop-ups, sparks and fire.
+window.CAPY=1560;window.CAPSIZE=92;
+const SHOTS=[],shot=(name,id,off,b)=>SHOTS.push({name,id,off,b});
+const TM=id=>L[id]?L[id].s:L[id.slice(0,-1)].e;
+const UU=(t,a,b)=>clamp((t-a)/(b-a)),E2=k=>k*k*(3-2*k),EO=k=>1-Math.pow(1-clamp(k),3),EX=k=>1-Math.pow(2,-10*clamp(k)),EI=k=>Math.pow(clamp(k),3),BK=k=>{k=clamp(k)-1;return 1+2.7*k*k*k+1.7*k*k};
+const LAUGH={eo:.3,ea:1,ba:-.1,bh:.7,mw:.72,mo:.8,mc:.9,li:0},SHOCK={eo:1.25,es:1,ea:0,ba:-.5,bh:1.1,mw:.36,mo:.95,mc:0,li:0},CHEER={ea:1,bh:.6,mw:.66,mo:.72,mc:1,li:0},CALM={eo:1,es:0,ea:0,ba:-.05,bh:0,mw:.38,mo:0,mc:.35,li:.18},SMUG={eo:1,es:0,ea:0,ba:.7,bh:0,mw:.6,mo:.1,mc:1,li:.35},FEAR={eo:1.3,es:.8,ea:0,ba:-1,bh:.9,mw:.5,mo:.35,mc:-.8,li:0},SAD={eo:.9,es:0,ea:0,ba:-.9,bh:.3,mw:.36,mo:0,mc:-.6,li:.15},GRIM={eo:1,es:0,ea:0,ba:.85,bh:-.3,mw:.4,mo:0,mc:-.25,li:.30};
+const blinkAt=(t,C,ts)=>ts.forEach(a=>{const k=UU(t,a,a+.16);if(k>0&&k<1)C[CN.eo]*=1-Math.sin(k*PI)});
+const breathe=(t,C,s=1)=>{C[CN.tp]+=.018*Math.sin(t*2.6+s);C[CN.h]+=.010*Math.sin(t*2.6+s+.6);C[CN.hr]+=.02*Math.sin(t*1.3+s);C[CN.aL+1]+=.025*Math.sin(t*2.6+s);C[CN.aR+1]+=.025*Math.sin(t*2.6+s)};
+const laughs=(i,a=1,f=4.6)=>(t,C)=>{const w=f*(1+.12*Math.sin(i*2.1))*TAU*t+i*1.9,s=Math.sin(w*.5),q=Math.abs(s);C[CN.h]-=.07*a*q;C[CN.tp]+=.14*a*Math.sin(w)+.05;C[CN.hp]+=-.16*a+.12*a*Math.sin(w-.8);C[CN.hr]+=.10*Math.sin(t*3+i);C[CN.tr]+=.06*Math.sin(t*2.3+i*2);C[CN.mo]+=.16*Math.sin(w);C[CN.aL]+=.10*a*Math.sin(w-.5);C[CN.aR]+=.10*a*Math.sin(w-.7)};
+const gait=(cad,amp,st,lift,o={})=>(t,C)=>{const ft=(ph,i,sx)=>{const p=((ph%1)+1)%1;let z,y,r;if(p<st){const k=p/st;z=lerp(.46,-.50,k);y=0;r=lerp(-.25,.45,k*k)}else{const k=(p-st)/(1-st),e=E2(k);z=lerp(-.50,.46,e);y=lift*Math.pow(Math.sin(k*PI),.9)*(1-.35*k);r=lerp(1.1,-.35,Math.pow(k,.8))}C[i]=sx;C[i+1]=y*amp;C[i+2]=z*amp;C[i+3]=r*amp};const ph=t*cad+(o.ph||0);ft(ph,CN.fL,-.18);ft(ph+.5,CN.fR,.18);const w=ph*TAU,b=o.b??1;C[CN.h]+=(-.10+.06*Math.sin(w*2+1))*amp;C[CN.by]+=.28*Math.cos(w-.4)*amp;C[CN.ty]+=-.42*Math.cos(w-.4)*amp;C[CN.bz]+=.05*Math.sin(w)*amp;C[CN.hy]+=.15*Math.cos(w-.4)*amp;if(!o.noL){C[CN.aL]=.2-b*Math.cos(w-.3);C[CN.aL+3]=(o.el??.5)+.3*Math.cos(w)}if(!o.noR){C[CN.aR]=.2+b*Math.cos(w-.3);C[CN.aR+3]=(o.el??.5)-.3*Math.cos(w)}};
+const walk=(o={})=>gait(o.c||1.05,.62,.60,.28,{b:.5,...o}),runs=(o={})=>gait(o.c||1.75,1,.34,.62,{b:1.15,el:1.4,...o});
+const wnd=(x,y,z,g=1)=>t=>{const q=.75+.35*Math.sin(t*3.1)+.25*Math.sin(t*7.7);return[x*q*g,y*q*g,z*q*g]};
+const look=(o={})=>({sky:SKY.day,env:1.0,exp:1.10,sat:1.18,con:.25,tint:[.012,.010,.038],bloom:.13,vig:.10,ao:.8,aoR:.5,ap:0,fog:0,...o});
+// camera from A to B: [x,y,z, tx,ty,tz, fov, roll]
+const mv=(A,B,t0,t1,o={},e=E2)=>t=>{const k=e(UU(t,t0,t1)),q=A.map((a,i)=>lerp(a,(B||A)[i],k));return look({from:q.slice(0,3),to:q.slice(3,6),fov:q[6],roll:q[7]||0,...(typeof o==='function'?o(t):o)})};
+const DAY=(c=[0,1,0],r=8,k=3.3)=>light([-.45,.62,.62],k,'#ffeccc',c,r,.9),DARK=(c=[0,1,0],r=9,k=2.0)=>light([-.35,.75,.55],k,'#ffb0a0',c,r,1.1,'#8a5aff',[.6,.5,-1]),NITE=(c=[0,1,0],r=6,k=.9)=>light([-.3,.7,-.45],k,'#9ab0ff',c,r,.45,'#6a5ad0',[.5,.4,1]);
+const GAP=[[-3.4,-1.2],[-2.1,-2.0],[-.85,-2.5],[.85,-2.5],[2.1,-2.0],[3.4,-1.2],[-1.6,-3.9],[1.6,-3.9]];
+const crowd=(f,pos=GAP,n=8,o={})=>Object.fromEntries(KID.slice(0,n).map((p,i)=>{const q=f(i);return['k'+i,{p,lo:1,...o,...q,keys:[{t:0,x:pos[i][0],z:pos[i][1],ry:pos[i][2]??-pos[i][0]*.10,...q.k},...(q.more||[])]}]}));
+// sparks that rise, fire, speed
+const SPK=pool(64,i=>nosh(new THREE.Mesh(new THREE.OctahedronGeometry(1),GW('#ffffff',4,{transparent:false})))),FIR=pool(40,i=>nosh(new THREE.Mesh(new THREE.IcosahedronGeometry(1,2),GW('#ff8a2a',3,{transparent:true,blending:THREE.NormalBlending})))),BEAM=nosh(mesh(new THREE.CylinderGeometry(1,1,1,32,1,true),GW('#a86aff',1.5,{blending:THREE.AdditiveBlending}),0,0,0,FXG)),SOUP=pool(26,i=>nosh(new THREE.Mesh(new THREE.SphereGeometry(1,12,10),clay('#ff8a3a',{r:.12,rim:1.4}))));
+let SN=0,FN2=0;{const f0=fx0;fx0=function(){f0();SN=FN2=0;for(const a of[SPK,FIR,SOUP])for(const m of a)m.visible=false;BEAM.visible=false}}
+function sparks(c,r,h,t,n,col,s=.05,k=4){for(let i=0;i<n&&SN<SPK.length;i++){const u=(t*.55*(.7+.6*rnd(i+2))+rnd(i))%1,a=rnd(i*3)*TAU,q=r*Math.sqrt(rnd(i*5)),m=SPK[SN++];m.visible=true;m.position.set(c[0]+Math.sin(a+u)*q,c[1]+u*h,c[2]+Math.cos(a+u)*q);m.scale.setScalar(s*Math.sin(u*PI)*(.5+rnd(i+9)));m.material.color.copy(C3(col,k))}}
+function spray(p,u,n,v,col,s=.07,k=4,life=.8){if(u<0||u>life*1.3)return;for(let i=0;i<n&&SN<SPK.length;i++){const a=rnd(i+.3)*TAU,b=(rnd(i+7)-.35)*PI,w=v*(.4+.8*rnd(i+3))*(1-Math.exp(-u*4))/4*2.2,m=SPK[SN++];m.visible=true;m.position.set(p[0]+Math.sin(a)*Math.cos(b)*w,p[1]+Math.sin(b)*w-2.2*u*u,p[2]+Math.cos(a)*Math.cos(b)*w);m.scale.setScalar(s*clamp(1-u/(life*(.6+.6*rnd(i)))));m.rotation.set(u*9+i,u*7,0);m.material.color.copy(C3(col,k))}}
+function fire(p,dir,t,len,k=1,sz=1){for(let i=0;i<34&&FN2<FIR.length;i++){const u=(t*2.6+i/34)%1,m=FIR[FN2++];if(u>k)continue;m.visible=true;const q=.10+.75*u;m.position.set(p[0]+dir[0]*len*u+(rnd(i*3)-.5)*q*sz,p[1]+dir[1]*len*u+(rnd(i*5)-.5)*q*sz+u*u*.8,p[2]+dir[2]*len*u+(rnd(i*7)-.5)*q*sz);m.scale.setScalar(sz*(.12+.52*Math.sin(Math.min(1,u*1.15)*PI*.85)));m.material.color.copy(C3(mix('#fff0a0',u>.5?'#ff3a1a':'#ff9a2a',clamp(u*1.6)),3.2-1.6*u));m.material.opacity=.92*(1-u*u)}}
+// big letters on the screen
+const SSG=['#ff2a5a','#ff8a3a','#ffe04a'];
+function rankPop(t,t0,t1,s,o={}){if(t<t0||t>t1)return;const u=t-t0,big=s==='SSS',z=(u<.09?lerp(2.6,.92,u/.09):1+.14*Math.exp(-(u-.09)*9)*Math.cos((u-.09)*28))*(1+.03*u),out=clamp((t1-t)/.12),col=RCOL[s],x=o.x??540,y=o.y??470,S=o.size||(big?400:430);g.save();g.translate(x+(big?Math.sin(t*63)*7*Math.exp(-u*1.5):0),y+(big?Math.sin(t*77)*7*Math.exp(-u*1.5):0));
+ g.save();g.globalAlpha=.55*out*Math.exp(-u*1.2);g.rotate(u*.4);for(let i=0;i<18;i++){g.rotate(TAU/18);g.fillStyle=col;g.beginPath();g.moveTo(0,0);const r=(big?900:620)*EX(u*3);g.lineTo(-26,-r);g.lineTo(26,-r);g.fill()}g.restore();
+ g.scale(z,z);g.rotate(o.rot??-.05);g.globalAlpha=out;g.font=S+'px Cap';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=64;g.strokeStyle='#0b0616';g.strokeText(s,0,20);g.lineWidth=34;g.strokeStyle=mix(col,'#ffffff',.85);g.strokeText(s,0,8);const G2=g.createLinearGradient(0,-S*.4,0,S*.4);if(big)SSG.forEach((c,i)=>G2.addColorStop(1-i/2,c));else{G2.addColorStop(0,mix(col,'#ffffff',.55));G2.addColorStop(.55,col);G2.addColorStop(1,mix(col,'#20104a',.35))}g.fillStyle=G2;g.fillText(s,0,8);g.restore()}
+const flashW=(t,t0,d,c='#ffffff',a=.9)=>{const u=UU(t,t0,t0+d);if(t>=t0&&u<1)flash(a*(1-u)*(1-u),c)};
+const fillL=(p,k,c='#ffd8b0')=>{PT.color.set(c);PT.position.set(...p);PT.intensity=k};
+const wash=(a,c)=>{if(a>.004)flash(a,c)};
+// two easy ways to stand in front of somebody
+const CU=(x,z,h,o={})=>[x+(o.dx||.25),h-.10+(o.dy||0),z+(o.d||3.1),x+(o.tx||0),h-.34+(o.ty||0),z,o.f||32,o.r||0];
+const LITL={x:0,z:0};

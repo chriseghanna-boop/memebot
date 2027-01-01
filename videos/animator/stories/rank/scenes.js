@@ -1,2 +1,2 @@
-// The Boy Who Hid His Rank. THREE. SMOOTH30. rig.js = people; cast.js = who is in it; sheet.js = the character picture (?sheet) until the film's shots exist.
-document.write(['cine.js','stories/giant/look.js','stories/rank/lens.js','stories/rank/rig.js','stories/rank/cast.js','stories/rank/sheet.js'].map(f=>'<script src="'+f+'"><\/script>').join(''));
+// The Boy Who Hid His Rank. THREE. SMOOTH30. rig.js = people; cast.js = who is in it; world.js = places; beasts.js; fx.js; shots1-4.js = the film.   ?gal = look at the places and beasts, ?sheet = character pictures
+{const q=new URLSearchParams(location.search),x=window.GAL||localStorage.getItem('rankview');document.write(['cine.js','stories/giant/look.js',...['lens','rig','cast','world','beasts','fx',...(x==='gal'?['gal']:['shots','shots1','shots2','shots3','shots4','run'])].map(f=>'stories/rank/'+f+'.js')].map(f=>'<script src="'+f+'"><\/script>').join(''))}

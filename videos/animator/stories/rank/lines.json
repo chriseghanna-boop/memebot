@@ -1,0 +1,388 @@
+[
+ {
+  "id": "a1",
+  "gap": 0.1,
+  "text": "In this school, everybody wants a high rank.",
+  "rate": 0.92
+ },
+ {
+  "id": "a2",
+  "gap": 1.45,
+  "text": "But not SSS.",
+  "rate": 0.92,
+  "say": "But not S. S. S."
+ },
+ {
+  "id": "a3",
+  "gap": 0.35,
+  "text": "Because every kid who gets SSS disappears.",
+  "rate": 0.92,
+  "say": "Because every kid who gets S. S. S disappears."
+ },
+ {
+  "id": "a4",
+  "gap": 0.55,
+  "text": "My brother Ryan got SSS. That was four years ago.",
+  "rate": 0.92,
+  "say": "My brother Ryan got S. S. S. That was four years ago."
+ },
+ {
+  "id": "a5",
+  "gap": 0.4,
+  "text": "Today was my turn.",
+  "rate": 0.92
+ },
+ {
+  "id": "a6",
+  "gap": 0.45,
+  "text": "I used one finger.",
+  "rate": 0.92
+ },
+ {
+  "id": "a7",
+  "gap": 0.55,
+  "text": "SSS.",
+  "rate": 0.92,
+  "say": "S. S. S."
+ },
+ {
+  "id": "a8",
+  "gap": 0.75,
+  "text": "So I let go. Really fast.",
+  "rate": 0.92
+ },
+ {
+  "id": "a9",
+  "gap": 0.4,
+  "text": "Now it said E.",
+  "rate": 0.92,
+  "say": "Now it said ee."
+ },
+ {
+  "id": "a10",
+  "gap": 0.35,
+  "text": "Everybody laughed. Even the teacher's dog.",
+  "rate": 0.92
+ },
+ {
+  "id": "b1",
+  "gap": 1.55,
+  "text": "Everyone gets a beast. Tyler got a dragon.",
+  "rate": 0.92
+ },
+ {
+  "id": "b2",
+  "gap": 0.6,
+  "text": "I got Biscuit. He's asleep.",
+  "rate": 0.92
+ },
+ {
+  "id": "b3",
+  "gap": 0.55,
+  "text": "The night before they took him, Ryan told me one thing.",
+  "rate": 0.92
+ },
+ {
+  "id": "b4",
+  "gap": 0.25,
+  "text": "Whatever they do, be nobody.",
+  "rate": 0.72
+ },
+ {
+  "id": "b5",
+  "gap": 0.6,
+  "text": "So I was nobody.",
+  "rate": 0.92
+ },
+ {
+  "id": "b6",
+  "gap": 0.35,
+  "text": "Tyler poured soup on my head.",
+  "rate": 0.92
+ },
+ {
+  "id": "b7",
+  "gap": 0.55,
+  "text": "Thanks. I was cold.",
+  "rate": 0.92
+ },
+ {
+  "id": "b8",
+  "gap": 0.55,
+  "text": "Tyler punched me. He broke his hand.",
+  "rate": 0.92
+ },
+ {
+  "id": "b9",
+  "gap": 0.5,
+  "text": "I said ow. A bit late.",
+  "rate": 0.92
+ },
+ {
+  "id": "b10",
+  "gap": 1.25,
+  "text": "Then Tyler's bridge snapped.",
+  "rate": 0.92
+ },
+ {
+  "id": "b11",
+  "gap": 0.4,
+  "text": "I held it up. With one finger.",
+  "rate": 0.92
+ },
+ {
+  "id": "b12",
+  "gap": 0.35,
+  "text": "I'm so fast!",
+  "rate": 0.86
+ },
+ {
+  "id": "b13",
+  "gap": 0.25,
+  "text": "Yeah. You are.",
+  "rate": 0.92
+ },
+ {
+  "id": "c1",
+  "gap": 1.35,
+  "text": "Every night, I practised being small.",
+  "rate": 0.92
+ },
+ {
+  "id": "c2",
+  "gap": 0.3,
+  "text": "One candle. Don't blow up the room.",
+  "rate": 0.92
+ },
+ {
+  "id": "c3",
+  "gap": 0.35,
+  "text": "Night one. I blew up the room.",
+  "rate": 0.92
+ },
+ {
+  "id": "c4",
+  "gap": 0.6,
+  "text": "Night two. Different room.",
+  "rate": 0.92
+ },
+ {
+  "id": "c5",
+  "gap": 0.6,
+  "text": "Night ninety. One tiny flame.",
+  "rate": 0.92
+ },
+ {
+  "id": "c6",
+  "gap": 0.5,
+  "text": "And Mia was at the door.",
+  "rate": 0.92
+ },
+ {
+  "id": "c7",
+  "gap": 0.5,
+  "text": "I won't tell.",
+  "rate": 1.02
+ },
+ {
+  "id": "c8",
+  "gap": 0.35,
+  "text": "She kept the candle.",
+  "rate": 0.92
+ },
+ {
+  "id": "d1",
+  "gap": 0.6,
+  "text": "Then they gave me a trophy. Weakest ever.",
+  "rate": 0.92
+ },
+ {
+  "id": "d2",
+  "gap": 0.35,
+  "text": "I said thank you. It was a nice trophy.",
+  "rate": 0.92
+ },
+ {
+  "id": "e1",
+  "gap": 1.6,
+  "text": "Then the sky went black.",
+  "rate": 0.92
+ },
+ {
+  "id": "e2",
+  "gap": 0.45,
+  "text": "It had six eyes.",
+  "rate": 0.92
+ },
+ {
+  "id": "e3",
+  "gap": 0.5,
+  "text": "Tyler's dragon lasted one second.",
+  "rate": 0.92
+ },
+ {
+  "id": "e4",
+  "gap": 0.6,
+  "text": "Everybody ran. Tyler couldn't.",
+  "rate": 0.92
+ },
+ {
+  "id": "e5",
+  "gap": 0.45,
+  "text": "I could stay nobody. And he'd die.",
+  "rate": 0.92
+ },
+ {
+  "id": "e6",
+  "gap": 0.35,
+  "text": "Or I could save him. And I'd disappear.",
+  "rate": 0.92
+ },
+ {
+  "id": "e7",
+  "gap": 2.1,
+  "text": "It stopped.",
+  "rate": 0.92
+ },
+ {
+  "id": "e8",
+  "gap": 0.45,
+  "text": "Because I was holding it.",
+  "rate": 0.92
+ },
+ {
+  "id": "e9",
+  "gap": 0.7,
+  "text": "But you're the weakest.",
+  "rate": 0.86
+ },
+ {
+  "id": "e10",
+  "gap": 0.35,
+  "text": "I never said that. You did.",
+  "rate": 0.92
+ },
+ {
+  "id": "f1",
+  "gap": 0.5,
+  "text": "I put Biscuit down.",
+  "rate": 0.92
+ },
+ {
+  "id": "f2",
+  "gap": 0.35,
+  "text": "You can stop pretending now.",
+  "rate": 0.92
+ },
+ {
+  "id": "f3",
+  "gap": 0.5,
+  "text": "He opened one eye.",
+  "rate": 0.92
+ },
+ {
+  "id": "f4",
+  "gap": 0.45,
+  "text": "And his shadow covered the whole school.",
+  "rate": 0.92
+ },
+ {
+  "id": "f5",
+  "gap": 6.0,
+  "text": "One punch.",
+  "rate": 0.92
+ },
+ {
+  "id": "f6",
+  "gap": 2.1,
+  "text": "The monster was gone. So were the clouds.",
+  "rate": 0.92
+ },
+ {
+  "id": "f7",
+  "gap": 0.45,
+  "text": "And Mia's candle was still burning.",
+  "rate": 0.92
+ },
+ {
+  "id": "g1",
+  "gap": 0.55,
+  "text": "Everybody cheered.",
+  "rate": 0.92
+ },
+ {
+  "id": "g2",
+  "gap": 0.35,
+  "text": "Then a bell rang. And everybody stopped.",
+  "rate": 0.92
+ },
+ {
+  "id": "g3",
+  "gap": 0.45,
+  "text": "The teacher opened a door I'd never seen before.",
+  "rate": 0.92
+ },
+ {
+  "id": "g4",
+  "gap": 0.45,
+  "text": "SSS. Come with me.",
+  "rate": 0.62,
+  "say": "S. S. S. Come with me."
+ },
+ {
+  "id": "g5",
+  "gap": 0.5,
+  "text": "And Tyler stood in front of me.",
+  "rate": 0.92
+ },
+ {
+  "id": "g6",
+  "gap": 0.35,
+  "text": "He's E rank. I saw it.",
+  "rate": 0.86,
+  "say": "He's ee rank. I saw it."
+ },
+ {
+  "id": "g7",
+  "gap": 0.35,
+  "text": "\"E rank,\" said Mia.",
+  "rate": 0.92,
+  "say": "ee rank, said Mia."
+ },
+ {
+  "id": "g8",
+  "gap": 0.4,
+  "text": "Then the whole school said it.",
+  "rate": 0.92
+ },
+ {
+  "id": "h1",
+  "gap": 1.2,
+  "text": "But the door was already pulling me in.",
+  "rate": 0.92
+ },
+ {
+  "id": "h2",
+  "gap": 2.6,
+  "text": "It was dark. Somebody was sitting there.",
+  "rate": 0.92
+ },
+ {
+  "id": "h3",
+  "gap": 0.5,
+  "text": "It was Ryan.",
+  "rate": 0.92
+ },
+ {
+  "id": "h4",
+  "gap": 0.55,
+  "text": "I told you to be nobody.",
+  "rate": 0.72
+ },
+ {
+  "id": "h5",
+  "gap": 0.55,
+  "text": "And behind him, something opened its eyes.",
+  "rate": 0.92
+ }
+]
