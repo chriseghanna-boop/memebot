@@ -19,16 +19,17 @@ def voice(l):
     v, sr = sf.read(f); assert sr == SR and v.ndim == 1, f"{f} must be 44.1 kHz mono"
     return v / np.abs(v).max()
 with ThreadPoolExecutor(4) as ex: V = list(ex.map(voice, LINES))
-t0, words, L = 0.0, [], {}
+t0, words, L, W = 0.0, [], {}, {}
 for n, (l, v) in enumerate(zip(LINES, V)):
     s = t0 + l["gap"]; t0 = e = s + len(v) / SR; L[l["id"]] = (s, e)
     if l.get("card"): continue                                   # the title card shows this line instead of a caption
     ws = l["text"].split(); size = np.array([len(w) + 2 + 2 * w.endswith((",", ".")) for w in ws]); edge = np.r_[0, np.cumsum(size) / size.sum()] * (e - s) + s
     f = OUT / f"words_{l['id']}.json"                              # exact word times, when the voice came with them
     if f.exists(): edge = np.array(json.loads(f.read_text())) + s
+    W[l["id"]] = [round(float(x), 3) for x in edge]                  # when each word starts
     words += [{"w": w, "s": round(edge[i], 3), "e": round(edge[i + 1], 3), "line": n} for i, w in enumerate(ws)]
 END = round(t0 + VO.get("tail", 1.3), 2)
-(OUT / "timing.json").write_text(json.dumps({"end": END, "words": words, "lines": [{"id": k, "s": round(s, 3), "e": round(e, 3)} for k, (s, e) in L.items()]}))
+(OUT / "timing.json").write_text(json.dumps({"end": END, "words": words, "lines": [{"id": k, "s": round(s, 3), "e": round(e, 3), "w": W.get(k, [])} for k, (s, e) in L.items()]}))
 rng = np.random.default_rng(7); N = int(SR * END); fx, wet, vox = np.zeros(N), np.zeros(N), np.zeros(N)
 def band(x, lo, hi): return sosfilt(butter(2, [lo, hi], "band", fs=SR, output="sos"), x)
 def put(x, at, vol, rev=0.0, bus=None):
