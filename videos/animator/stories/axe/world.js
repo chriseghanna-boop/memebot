@@ -22,7 +22,7 @@ const seaMat=new THREE.ShaderMaterial({uniforms:SU,side:THREE.DoubleSide,vertexS
   float cr=clamp((wP.y+1.1)/5.,0.,1.);vec3 c=mix(mix(deep,shal,.30+.35*h0*.6),shal,smoothstep(40.,4.,length(p-vec2(0.,-6.)))*.5);c=mix(c,wall*1.1,cr*.7);c=mix(c,rc,clamp(fr*.95+.10,0.,mix(1.,.24,vk*smoothstep(.15,.38,vq.x))));
   vec3 hv=normalize(v+sunD);c+=sunC*pow(max(dot(ns,hv),0.),160.)*2.6*(1.-isW);
   // soft toon foam on the open water
-  float fo=smoothstep(.66,.70,vn(vec3(p*.32+vec2(t*.12,0.),t*.22))*.62+vn(vec3(p*1.1,t*.3))*.38);c=mix(c,foam,fo*.30*(1.-.75*vk)*(1.-isW)*smoothstep(120.,20.,l));
+  float fo=smoothstep(.66,.70,vn(vec3(p*.32+vec2(t*.12,0.),t*.22))*.62+vn(vec3(p*1.1,t*.3))*.38);c=mix(c,foam,fo*.30*(1.-.75*vk)*smoothstep(7.,18.,l)*(1.-isW)*smoothstep(120.,20.,l));
   if(isW>0.){float dwn=vq.x*26.;float st=vn(vec3(vq.y*1.25,dwn*.50-t*5.2,t*.2)),s2=vn(vec3(vq.y*3.6,dwn*.9-t*8.5,3.)),s3=vn(vec3(vq.y*.35,dwn*.22-t*2.4,7.));
    vec3 wc=mix(wall*1.25,deep*1.05,smoothstep(.05,.95,w+.18*(s3-.5)));float back=pow(max(dot(-v,sunD),0.),3.);wc+=sunC*wall*(.25+1.2*back)*smoothstep(.75,.0,w);wc+=vec3(.10,.42,.46)*gl*smoothstep(.3,1.,w);
    float str=smoothstep(.56,.66,st*.6+s2*.4)*(1.-.45*w);wc=mix(wc,foam,str*.62);wc+=rc*fr*.35;
