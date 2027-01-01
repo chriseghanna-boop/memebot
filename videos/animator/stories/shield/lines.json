@@ -1,0 +1,188 @@
+[
+ {
+  "id": "h1",
+  "gap": 0.15,
+  "text": "Everyone in my village hits my shield. They think it's funny.",
+  "rate": 0.92
+ },
+ {
+  "id": "h2",
+  "gap": 0.45,
+  "text": "They don't know it keeps every hit.",
+  "rate": 0.92
+ },
+ {
+  "id": "j1",
+  "gap": 0.6,
+  "text": "Max hits it every morning.",
+  "rate": 0.92
+ },
+ {
+  "id": "j2",
+  "gap": 0.5,
+  "text": "A cow kicked it. Nobody knows why.",
+  "rate": 0.92
+ },
+ {
+  "id": "j3",
+  "gap": 0.5,
+  "text": "And Grandma hits it with a pan.",
+  "rate": 0.92
+ },
+ {
+  "id": "j4",
+  "gap": 0.5,
+  "text": "Grandma hits the hardest.",
+  "rate": 0.92
+ },
+ {
+  "id": "j5",
+  "gap": 0.7,
+  "text": "They call me Finn the Door. Because everybody knocks.",
+  "rate": 0.92
+ },
+ {
+  "id": "s1",
+  "gap": 0.9,
+  "text": "It was my dad's shield. Ten years ago, a sea giant came.",
+  "rate": 0.92
+ },
+ {
+  "id": "s2",
+  "gap": 0.5,
+  "text": "My dad took one hit. And the giant left.",
+  "rate": 0.92
+ },
+ {
+  "id": "s3",
+  "gap": 0.6,
+  "text": "But it was my dad's last fight.",
+  "rate": 0.92
+ },
+ {
+  "id": "s4",
+  "gap": 0.6,
+  "text": "He told me, knock twice, and every hit comes out.",
+  "rate": 0.92
+ },
+ {
+  "id": "s5",
+  "gap": 0.5,
+  "text": "But it only works once.",
+  "rate": 0.92
+ },
+ {
+  "id": "s6",
+  "gap": 0.5,
+  "text": "So I never told anyone. And I let them laugh.",
+  "rate": 0.92
+ },
+ {
+  "id": "g1",
+  "gap": 1.0,
+  "text": "Then the giant came back.",
+  "rate": 0.92
+ },
+ {
+  "id": "g2",
+  "gap": 0.8,
+  "text": "Our best fighters lasted four seconds.",
+  "rate": 0.92
+ },
+ {
+  "id": "g3",
+  "gap": 1.2,
+  "text": "And Max dropped his sword.",
+  "rate": 0.92
+ },
+ {
+  "id": "g4",
+  "gap": 0.8,
+  "text": "So I stood in front of him.",
+  "rate": 0.92
+ },
+ {
+  "id": "g5",
+  "gap": 0.5,
+  "text": "Hit it with something! he yelled.",
+  "rate": 0.92
+ },
+ {
+  "id": "g6",
+  "gap": 0.6,
+  "text": "You already did.",
+  "rate": 0.92
+ },
+ {
+  "id": "g7",
+  "gap": 0.6,
+  "text": "Knock. Knock.",
+  "rate": 0.92
+ },
+ {
+  "id": "p1",
+  "gap": 1.0,
+  "text": "First, every punch Max ever threw.",
+  "rate": 0.92
+ },
+ {
+  "id": "p2",
+  "gap": 1.4,
+  "text": "Then the cow.",
+  "rate": 0.92
+ },
+ {
+  "id": "p3",
+  "gap": 1.2,
+  "text": "Then Grandma!",
+  "rate": 0.92
+ },
+ {
+  "id": "p4",
+  "gap": 1.5,
+  "text": "And then, the last one.",
+  "rate": 0.92
+ },
+ {
+  "id": "p5",
+  "gap": 0.6,
+  "text": "The giant's own hit. From ten years ago.",
+  "rate": 0.92
+ },
+ {
+  "id": "e1",
+  "gap": 3.2,
+  "text": "The giant was gone. And my shield was just wood.",
+  "rate": 0.92
+ },
+ {
+  "id": "e2",
+  "gap": 0.6,
+  "text": "Nobody laughed.",
+  "rate": 0.92
+ },
+ {
+  "id": "e3",
+  "gap": 0.7,
+  "text": "Then Max walked up and hit it. One, he said.",
+  "rate": 0.92
+ },
+ {
+  "id": "e4",
+  "gap": 0.8,
+  "text": "And the whole village got in line.",
+  "rate": 0.92
+ },
+ {
+  "id": "e5",
+  "gap": 1.2,
+  "text": "Then the sea moved again.",
+  "rate": 0.92
+ },
+ {
+  "id": "e6",
+  "gap": 0.8,
+  "text": "That was the small one.",
+  "rate": 0.92
+ }
+]
