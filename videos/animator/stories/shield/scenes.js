@@ -1,0 +1,2 @@
+// The Shield That Remembers. THREE. SMOOTH30. The harbour and effects come from the axe test, the people from rank/rig.js.   cast.js = people, cow, shield; titan.js = the sea giant; shots.js = helpers; film.js = the film.
+document.write(['cine.js','stories/giant/look.js','stories/rank/lens.js','stories/rank/rig.js','stories/axe/world.js','stories/axe/fx.js',...['cast','titan','shots','film'].map(f=>'stories/shield/'+f+'.js')].map(f=>'<script src="'+f+'"><\/script>').join(''));
